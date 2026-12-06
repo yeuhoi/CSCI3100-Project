@@ -3,7 +3,7 @@
 <div class="panel"><span class="state"><%= @item.status.capitalize %></span><p><%= @item.description %></p>
 <dl><dt>Facility</dt><dd><%= @item.facility.name %></dd><dt><%= @item.kind == "lost" ? "Last seen" : "Found at" %></dt><dd><%= @item.location.lines.map(&:strip).join(" / ") %></dd>
 <% if @item.holding_location %><dt>Held at</dt><dd><%= @item.holding_location %></dd><% end %></dl>
-<%= render "map" %>
+<%= render "map", campus_only: true %>
 <% if @item.photo.attached? %><%= image_tag @item.photo, alt: "Reported item", class: "photo" %><% end %>
 <% if current_user == @item.reporter && ["notice","awaiting receipt"].include?(@item.status) %><p><%= link_to "Edit report", edit_item_path(@item) %></p><% end %></div>
 <% if @item.status == "awaiting receipt" %><p>Claims open once facility staff confirm receipt.</p><% end %>
