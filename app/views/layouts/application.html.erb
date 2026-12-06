@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head>
+<title><%= content_for(:title) || "Campus lost and found" %> · CUFind</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<%= javascript_include_tag "appearance" %>
+<%= csrf_meta_tags %><%= csp_meta_tag %><%= stylesheet_link_tag "application" %>
+</head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header><nav aria-label="Main navigation">
+<%= link_to "CUFind", root_path, class: "brand" %>
+<%= link_to "Browse", root_path %>
+<% if current_user %>
+<%= link_to "My activity", activity_path %>
+<span class="account identity"><%= current_user.name %> · <%= current_user.facility&.name || "Student" %></span>
+<%= button_to "Sign out", session_path, method: :delete, class: "plain" %>
+<% else %><%= link_to "Sign in", new_session_path, class: "account" %><% end %>
+<button hidden type="button" class="theme-toggle" role="switch" aria-label="Night mode" aria-checked="false"></button>
+</nav></header>
+<main id="main">
+<% flash.each do |key,message| %><p role="status" class="flash <%= key %>"><%= message %></p><% end %>
+<%= yield %></main>
+<footer>CUFind · CSCI3100 course demonstration · Fictional reports and accounts</footer>
+</body></html>

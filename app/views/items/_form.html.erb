@@ -1,0 +1,31 @@
+<%= form_with model: @item, class: "panel" do |f| %>
+<% @item.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<% if @item.new_record? %><fieldset class="kind-picker"><legend>Report type</legend><div class="segments">
+  <% [["found","Found item"], ["lost","Lost notice"]].each do |value,label| %>
+    <%= f.radio_button :kind, value %><%= f.label :kind, label, value: value %>
+  <% end %>
+</div></fieldset>
+<%= f.label :facility_id, "Responsible facility" %><%= f.collection_select :facility_id, Facility.order(:name), :id, :name %><% end %>
+<%= f.label :title, "Item name" %><%= f.text_field :title, required: true %>
+<%= f.label :category %><%= f.select :category, Item::CATEGORIES %>
+<div data-location-picker>
+  <div data-presets hidden>
+    <label for="place-query">Find a campus place</label>
+    <input type="search" id="place-query" placeholder="Search a building, college or outdoor area">
+    <label for="known-location">Add a possible location</label>
+    <select id="known-location">
+      <option value="">Choose a place…</option>
+      <%= grouped_options_for_select(ApplicationHelper::CAMPUS_PLACES) %>
+    </select>
+    <small aria-live="polite" data-place-feedback></small>
+  </div>
+  <%= f.label :location, "Where found or last seen" %>
+  <small id="location-help">List one possible place per line, or describe your route. Leave blank if you’re unsure.</small>
+  <%= f.text_area :location, value: (@item.location unless @item.location == Item::UNKNOWN_LOCATION), rows: 3, aria: { describedby: "location-help" } %>
+</div>
+<%= javascript_include_tag "location_picker", defer: true %>
+<%= render "map" %>
+<%= f.label :description, "Public description" %><small>Keep contact details and proof of ownership private.</small><%= f.text_area :description %>
+<%= f.label :photo, "Public photo (optional)" %><%= f.file_field :photo, accept: "image/jpeg,image/png" %><small>JPEG or PNG, up to 5 MB.</small>
+<div class="actions"><%= f.submit "Save report" %><%= link_to "Cancel", @item.persisted? ? item_path(@item) : root_path %></div>
+<% end %>

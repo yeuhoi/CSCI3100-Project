@@ -1,0 +1,78 @@
+class ItemsController < ApplicationController
+  before_action :require_login, except: [:index, :show]
+  before_action :load_item, except: [:index, :new, :create]
+  before_action :require_staff, only: [:receive, :collect, :review]
+  before_action :require_owner, only: [:edit, :update]
+  rescue_from Item::InvalidAction, ActiveRecord::RecordInvalid do |error|
+    redirect_to @item, alert: error.message
+  end
+  def index
+    @items = Item.includes(:facility).order(created_at: :desc)
+    desks = Facility.order(:name).map { |desk| ["#{desk.name} desk", "desk:#{desk.id}"] }
+    @browse_places = { "Responsible desks" => desks }.merge(ApplicationHelper::CAMPUS_PLACES)
+    @selected_place = params[:place].presence || ("desk:#{params[:facility_id]}" if params[:facility_id].present?)
+    if @selected_place&.start_with?("desk:")
+      @items = @items.where(facility_id: @selected_place.delete_prefix("desk:"))
+    elsif @selected_place.present?
+      term = "%#{Item.sanitize_sql_like(@selected_place)}%"
+      @items = @items.where("location ILIKE ?", term)
+      if @selected_place.start_with?("WMY 6/F")
+        legacy = @selected_place.delete_prefix("WMY ")
+        @items = @items.or(Item.includes(:facility).where(facility: Facility.find_by(name: "WMY Learning Commons"), location: legacy))
+      end
+    end
+    %i[category status].each do |key|
+      @items = @items.where(key => params[key]) if params[key].present?
+    end
+    if params[:q].present?
+      term = "%#{Item.sanitize_sql_like(params[:q].strip)}%"
+      @items = @items.where("title ILIKE :term OR description ILIKE :term OR location ILIKE :term", term: term)
+    end
+  end
+  def show
+  end
+  def new
+    @item = Item.new(kind: "found", facility: Facility.order(:id).first)
+  end
+  def create
+    @item = current_user.reports.new(params.require(:item).permit(:title, :category, :location, :description, :photo, :kind, :facility_id))
+    return render(:new, status: :unprocessable_entity) unless @item.save
+    redirect_to @item, notice: "Report published."
+  end
+  def edit
+  end
+  def update
+    @item.with_lock do
+      raise Item::InvalidAction, "Received items can no longer be edited." unless ["notice", "awaiting receipt"].include?(@item.status)
+      @item.assign_attributes(params.require(:item).permit(:title, :category, :location, :description, :photo))
+      return render(:edit, status: :unprocessable_entity) unless @item.save
+    end
+    redirect_to @item, notice: "Report updated."
+  end
+  def receive
+    @item.receive!(params[:holding_location])
+    redirect_to @item, notice: "Receipt confirmed."
+  end
+  def claim
+    @item.claim!(current_user, params.require(:claim).permit(:evidence, :contact).to_h)
+    redirect_to activity_path, notice: "Your claim was submitted."
+  end
+  def review
+    @item.review!(params[:claim_id], params[:decision])
+    redirect_to @item, notice: "Review saved."
+  end
+  def collect
+    @item.collect!
+    redirect_to @item, notice: "Collection recorded."
+  end
+  private
+  def load_item
+    @item = Item.find(params[:id])
+  end
+  def require_staff
+    render("items/forbidden", status: :forbidden) unless current_user.manages?(@item)
+  end
+  def require_owner
+    render("items/forbidden", status: :forbidden) unless current_user.id == @item.reporter_id
+  end
+end

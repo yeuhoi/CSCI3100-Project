@@ -1,0 +1,10 @@
+/.bundle/
+/vendor/bundle/
+/config/master.key
+/config/credentials/*.key
+/log/*
+/tmp/*
+/storage/*
+/coverage/
+.env*
+!.env.example

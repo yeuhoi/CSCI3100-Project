@@ -1,0 +1,8 @@
+<h1>My activity</h1>
+<% if @queue %><section class="panel"><h2>Facility queue · <%= current_user.facility.name %></h2>
+<% @queue.each do |item| %><p><%= link_to item.title, item %> · <%= item.status %></p><% end %>
+<%= "No open items." if @queue.empty? %></section><% end %>
+<section class="panel"><h2>My claims</h2>
+<% @claims.each do |claim| %><h3><%= link_to claim.item.title, claim.item %></h3><p>Claim <%= claim.status %> · Item <%= claim.item.status %></p><p><%= claim.evidence %> · <%= claim.contact %></p><% end %>
+<%= "Your submitted claims will appear here." if @claims.empty? %></section>
+<section class="panel"><h2>My reports</h2><% @reports.each do |item| %><p><%= link_to item.title, item %> · <%= item.status %></p><% end %><%= "You haven’t published any reports." if @reports.empty? %></section>
