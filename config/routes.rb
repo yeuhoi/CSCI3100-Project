@@ -2,6 +2,7 @@ Rails.application.routes.draw do
   root "items#index"
   get "up", to: "rails/health#show"
   resource :session, only: [:new, :create, :destroy]
+  resource :email_verification, only: [:new, :create, :show, :update]
   resources :items, except: :destroy do
     member do
       patch :receive

@@ -1,0 +1,7 @@
+<h1>Verify your CUHK email</h1>
+<%= form_with url: email_verification_path, class: "panel" do |f| %>
+  <%= f.label :email, "CUHK email address" %>
+  <%= f.email_field :email, required: true, autocomplete: "email" %>
+  <small>Use @link.cuhk.edu.hk for students or @cuhk.edu.hk for staff.</small>
+  <div class="actions"><%= f.submit "Request code" %></div>
+<% end %>

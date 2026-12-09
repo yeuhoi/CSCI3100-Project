@@ -11,7 +11,7 @@
 <%= link_to "Browse", root_path %>
 <% if current_user %>
 <%= link_to "My activity", activity_path %>
-<span class="account identity"><%= current_user.name %> · <%= current_user.facility&.name || "Student" %></span>
+<span class="account identity"><%= current_user.name %> · <%= current_user.facility&.name || current_user.affiliation %></span>
 <%= button_to "Sign out", session_path, method: :delete, class: "plain" %>
 <% else %><%= link_to "Sign in", new_session_path, class: "account" %><% end %>
 <button hidden type="button" class="theme-toggle" role="switch" aria-label="Night mode" aria-checked="false"></button>

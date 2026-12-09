@@ -1,0 +1,10 @@
+<h1>Enter verification code</h1>
+<%= form_with url: email_verification_path, method: :patch, class: "panel" do |f| %>
+  <p>Verification address: <%= @email %></p>
+  <% if Rails.env.development? && ActionMailer::Base.delivery_method == :file %>
+    <p>Local demo delivery is active. The test message is saved in the project’s tmp/demo-mail folder.</p>
+  <% else %><p>Check your inbox for the eight-digit code.</p><% end %>
+  <%= f.label :code, "Verification code" %>
+  <%= f.text_field :code, required: true, inputmode: "numeric", autocomplete: "one-time-code", maxlength: 8 %>
+  <div class="actions"><%= f.submit "Verify and sign in" %><%= link_to "Request a new code", new_email_verification_path %></div>
+<% end %>

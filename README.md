@@ -40,3 +40,12 @@ RSpec exercises model rules and direct HTTP authorization. Cucumber and Capybara
 
 ## Scope and acknowledgements
 Local demo only. Public cloud deployment, persistent cloud photo storage, final CI run link and submission video are pending. The final submission should identify the graded commit. The WMY reference is the [CUHK Library floor plan](https://www.lib.cuhk.edu.hk/wp-content/uploads/2025/05/wmylc-20250508-en.pdf). Rails generated the initial application skeleton. OpenAI Codex assisted with implementation, tests, local setup and documentation.
+
+## CUHK email verification
+Choose **Sign in with CUHK email** on the sign-in page. Students use @link.cuhk.edu.hk and staff use @cuhk.edu.hk. An eight-digit code verifies mailbox control and signs the user in. Each new code replaces the previous one, expires after ten minutes and permits five attempts. Facility desk membership is assigned separately. Seeded demo accounts still support password login.
+
+Development delivers messages to tmp/demo-mail by default. To send real email, configure CUFIND_SMTP_HOST, CUFIND_SMTP_PORT (default 587), CUFIND_SMTP_USER, CUFIND_SMTP_PASSWORD and CUFIND_MAIL_FROM with an authorized sender. The SMTP connection requires STARTTLS. Production email verification requires SMTP configuration.
+
+### Hosting the course demo
+The Render Blueprint provisions a paid Starter Rails service, a 1 GB photo disk, and a Basic PostgreSQL database. Review Render’s quoted cost before applying it. Initial database preparation installs the synthetic demo accounts. Use this deployment for fictional data only. Set the SMTP variables above in Render to enable mailbox delivery.
+Once Render assigns its HTTPS origin, run `ruby deploy/vercel/configure.rb https://YOUR-SERVICE.onrender.com` with the actual hostname. Deploy only the deploy/vercel directory as an Other project on Vercel. Verify /up, sign-in and form submissions through the public URL, facility isolation, and photo retrieval after a redeploy.
