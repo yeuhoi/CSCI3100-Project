@@ -2,22 +2,15 @@ services:
   - type: web
     name: cufind
     runtime: ruby
-    plan: starter
+    plan: free
     buildCommand: bundle install && SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile
-    preDeployCommand: bin/rails db:prepare
-    startCommand: bundle exec puma -C config/puma.rb
+    startCommand: bin/rails db:prepare && bundle exec puma -C config/puma.rb
     healthCheckPath: /up
-    disk:
-      name: cufind-photos
-      mountPath: /var/data/cufind
-      sizeGB: 1
     envVars:
       - key: RAILS_ENV
         value: production
       - key: RAILS_SERVE_STATIC_FILES
         value: "true"
-      - key: CUFIND_STORAGE_ROOT
-        value: /var/data/cufind
       - key: SECRET_KEY_BASE
         generateValue: true
       - key: DATABASE_URL
@@ -26,5 +19,5 @@ services:
           property: connectionString
 databases:
   - name: cufind-db
-    plan: basic-256mb
+    plan: free
     postgresMajorVersion: "17"
