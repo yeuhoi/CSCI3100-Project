@@ -1,56 +1,79 @@
 # CUFind
-CSCI3100 Option B — Lost and found for CUHK facilities.
 
-**Final project member:** SUN, Hon Yeung (solo).
+CSCI3100 course demonstration for **Option B, Lost and Found for CUHK Facilities**.
 
-**Hosted course demo:** [CUFind](https://cufind-campus.vercel.app/).
-Students and facility staff report missing and found belongings, search notices, and manage ownership claims. Reports can include several possible campus locations, a route, or an unknown location. The directory uses the [CUHK campus map](https://www.cuhk.edu.hk/english/images/campus/campus-map.pdf) and includes WMY floor-level choices. WMY Learning Commons operates one demo desk. University Library has a separate facility desk. All accounts and reports are synthetic. Lost notices also accept public clues with optional photos.
+**Final project member** · SUN, Hon Yeung (solo)
+
+**Live application** · [cufind-campus.vercel.app](https://cufind-campus.vercel.app/)
+
+CUFind helps students report and find missing belongings. Staff at the WMY Learning Commons and University Library desks manage receipt, claims, and pickup for their own facilities.
+
+## Demo accounts
+
+Open [Sign in](https://cufind-campus.vercel.app/session/new). Each account uses the demo password `CUFind-demo-26`. Use fictional item details, photos, evidence, and contact information.
+
+| Email | Role | Facility |
+| --- | --- | --- |
+| `alex@demo.test` | Student and reporter | — |
+| `sam@demo.test` | Student and claimant | — |
+| `wmy@demo.test` | Staff | WMY Learning Commons |
+| `library@demo.test` | Staff | University Library |
+
+## Walk through a claim
+
+1. Sign in as Alex and select **Report an item → Found item**. Publish a fictional notebook under **WMY Learning Commons**. Use a new title for each run. The report shows **Awaiting receipt**.
+2. Sign in as WMY staff. Select **Facility desk → Open reports**, open the notebook, enter a **Holding location**, and choose **Confirm receipt**. The item becomes **Available**. The report shows the original location under **Found at** and the pickup location under **Held at**.
+3. Sign in as Sam. Search for the notebook on **Browse**, open it, and choose **Submit claim** after entering fictional ownership evidence and contact details. Open **My activity** to see the pending claim.
+4. Sign in as Library staff and open the same report. The public listing is visible. Claim evidence and review controls are available only to the responsible desk. Append `/edit` to the report URL to see the server return **Access restricted**.
+5. Sign back in as WMY staff. From **Open reports**, open the report and **Approve** Sam's claim. Open **Ready for collection**, select the same report, and choose **Record collection** after the simulated handover. **Collection history** shows the staff account and handover time. Sam's **My activity** shows **Claim approved · Item collected**.
+
+## Implemented features
+
+- Students can publish and manage their own lost notices and unreceived found reports. Search by keyword and filter by facility or location, category, and status. Reports support multiple possible locations, a route description, or an unknown location.
+- Lost notices accept public clues with an optional JPEG or PNG photo. The reporter can mark the item **Recovered**, which closes new clues and keeps earlier ones visible.
+- Found items accept claims after staff confirm receipt. Claim evidence and contact details are visible to the claimant and responsible desk. Staff from another facility cannot approve or record collection. Staff cannot approve their own claims.
+- A PostgreSQL partial unique index enforces one approved claim per item. Item-row locks serialize updates. Approval closes competing pending claims, and declining the final pending claim makes the item available again. Collection requires an approved claim.
 
 ## Run locally
-Use Ruby 4.0.7, Rails 8.1.4 and a running PostgreSQL server (tested with PostgreSQL 17). The default database connection uses your local PostgreSQL role and socket. The role needs permission to create cufind_development and cufind_test. On a Mac with Homebrew you can install postgresql@17 and start it using Homebrew's service instructions.
 
-    bundle install
-    bin/rails db:prepare
-    bin/rails server -b 127.0.0.1 -p 3100
+Use **Ruby 4.0.7**, **Bundler 4.0.23**, **Rails 8.1.4**, and a running **PostgreSQL 17** server. Rails is installed by Bundler. The default configuration uses the local PostgreSQL role, which needs permission to create `cufind_development` and `cufind_test`.
 
-Open http://127.0.0.1:3100. The initial database preparation loads db/seeds.rb. To explicitly seed an existing database, run bin/rails db:seed. Active Storage keeps public JPEG/PNG photos in storage/ on the local machine.
+```bash
+git clone https://github.com/yeuhoi/CSCI3100-Project.git
+cd CSCI3100-Project
+gem install bundler -v 4.0.23
+bundle install
+bin/rails db:prepare
+bin/rails db:seed
+bin/rails server -b 127.0.0.1 -p 3100
+```
 
-## Try the workflow
-Each demo account uses the synthetic password **CUFind-demo-26**.
+Open [localhost:3100](http://127.0.0.1:3100/) and use the demo accounts above. The seed task loads four demo users, two facilities, and sample reports. Active Storage writes local uploads to `storage/`.
 
-| Email | Role |
-| --- | --- |
-| alex@demo.test | Student and initial reporter |
-| sam@demo.test | Second student and potential claimant |
-| wmy@demo.test | WMY Learning Commons staff |
-| library@demo.test | University Library staff |
+## Test and development evidence
 
-1. As Alex, report a found item in WMY Group Study Room 2. Use the WMY floor-plan link in the form. Claims open after staff physically receive the item.
-2. As WMY staff, open **Facility desk → Open reports**, enter the holding location, and confirm receipt.
-3. As Sam, find the report through search and claim it with synthetic private evidence and contact details. Track the decision in My activity.
-4. As Library staff, view the public report. Private evidence and WMY desk controls are restricted to the proper facility. The automated suite also sends direct unauthorized requests.
-5. As WMY staff, approve the claim. Open **Ready for collection**, record the handover, and check **Collection history** for the staff account and time. Sam can verify the collected status in **My activity**.
+```bash
+RAILS_ENV=test bin/rails db:prepare
+bundle exec rspec
+bundle exec cucumber --publish-quiet
+bin/rails zeitwerk:check
+```
 
-Lost notices are searchable and accept community clues. The person who posted a lost notice can mark it recovered, which closes new clues and keeps existing ones visible. Reporters can edit their notices and unreceived found reports. Item-row locks serialize receipt, claims, decisions and collection. A PostgreSQL partial unique index enforces one approved claim per item. Approving closes other pending claims. Declining the final pending claim returns the item to available.
+**Results** · 19 RSpec examples and 3 Cucumber scenarios passed. Running both suites together produced **96.74% line coverage** of Ruby application code under `app/` with SimpleCov. Open `coverage/index.html` after both suites complete to reproduce the report.
 
-## Verification
-    RAILS_ENV=test bin/rails db:prepare
-    bundle exec rspec
-    bundle exec cucumber --publish-quiet
-    bin/rails zeitwerk:check
+GitHub Actions runs RSpec and Cucumber against PostgreSQL. The main-branch workflow history shows the check for the submitted SHA. The linked application run covers the code immediately before this README update. [Main-branch CI history](https://github.com/yeuhoi/CSCI3100-Project/actions/workflows/test.yml?query=branch%3Amain) · [Passing application run for `1d8b24d`](https://github.com/yeuhoi/CSCI3100-Project/actions/runs/48567863997)
 
-RSpec exercises model rules and direct HTTP authorization. Cucumber and Capybara drive the ERB forms using Rack Test. SimpleCov combines suite results in coverage/index.html and measures Ruby lines under app/. Run both suites together to reproduce combined coverage. GitHub Actions runs both suites on push and pull request. [Main branch CI runs](https://github.com/yeuhoi/CSCI3100-Project/actions/workflows/test.yml?query=branch%3Amain). The [audited application revision](https://github.com/yeuhoi/CSCI3100-Project/actions/runs/48562588766) passed 18 RSpec examples and 3 Cucumber scenarios. A local run measured 96.59% application-line coverage.
+**TDD iteration** · For the facility-isolation story, a request example sent receipt, approval, collection, and edit requests as an unauthorized account. The example expected HTTP 403 and a visible explanation. The empty 403 response failed the new text assertion. The controller then rendered the **Access restricted** page with a return link. The example also checks that private evidence and contact details stay out of the other facility's views. [RSpec workflow example](spec/workflow_spec.rb)
 
-**Development iteration.** For the facility-isolation story, a request example required both a forbidden response and readable feedback. The initial response returned HTTP 403 with an empty body, failing the new assertion. The controller now renders a restricted-access page with a return link. The same example exercises receipt, review, collection and report edits while checking that private details stay hidden.
+## Deployment and known limitations
 
-## Scope and acknowledgements
-The hosted demo uses Vercel and Render. Use synthetic data and the seeded accounts for grading. Real CUHK email delivery requires a configured mail provider. Render Free has a 30-day PostgreSQL lifetime and ephemeral photo storage. The WMY reference is the [CUHK Library floor plan](https://www.lib.cuhk.edu.hk/wp-content/uploads/2025/05/wmylc-20250508-en.pdf). Rails generated the initial application skeleton. OpenAI Codex assisted with implementation, tests, local setup and documentation.
+- **Hosting.** Vercel forwards requests to the Rails service on Render. The Render Blueprint in `render.yaml` provisions the web service and PostgreSQL database. The Vercel project uses `deploy/vercel` as its root directory.
+- **Free-tier persistence.** The Rails service may take time to wake up. Free Render PostgreSQL databases expire after 30 days. Uploaded item and clue photos use ephemeral storage and can disappear after a restart, spin-down, or redeploy. [Render free-tier limits](https://render.com/docs/free)
+- **CUHK email.** Verification accepts student `@link.cuhk.edu.hk` and staff `@cuhk.edu.hk` addresses. Development writes verification emails to `tmp/demo-mail`. The hosted service uses the seeded demo accounts for grading because live delivery requires a compatible mail provider. Mailbox verification and facility staff assignments are separate.
+- **Demo video.** The 2–3 minute recording is submitted separately through the course submission channel.
 
-## CUHK email verification
-Choose **Sign in with CUHK email** on the sign-in page. Students use @link.cuhk.edu.hk and staff use @cuhk.edu.hk. An eight-digit code verifies mailbox control and signs the user in. Each new code replaces the previous one, expires after ten minutes and permits five attempts. Facility desk membership is assigned separately. Seeded demo accounts still support password login.
+## Acknowledgements
 
-Development delivers messages to tmp/demo-mail by default. To send real email, configure CUFIND_SMTP_HOST, CUFIND_SMTP_PORT (default 587), CUFIND_SMTP_USER, CUFIND_SMTP_PASSWORD and CUFIND_MAIL_FROM with an authorized sender. The SMTP connection requires STARTTLS. Production email verification requires SMTP configuration.
+The starting application structure was generated by Rails. Campus locations and floor-level references come from the [CUHK campus map](https://www.cuhk.edu.hk/english/images/campus/campus-map.pdf) and the [WMY 6/F floor plan](https://www.lib.cuhk.edu.hk/wp-content/uploads/2025/05/wmylc-20250508-en.pdf).
 
-### Hosting the course demo
-The Render Blueprint requests free web and PostgreSQL instances for the course demo. The database expires after 30 days. Local uploads are ephemeral on this tier. Durable photos require external storage. Initial database preparation installs the synthetic demo accounts. Use this deployment for fictional data only. The free web tier blocks ordinary SMTP ports. Use seeded accounts for grading until an HTTPS mail provider is configured.
-Once Render assigns its HTTPS origin, run `ruby deploy/vercel/configure.rb https://YOUR-SERVICE.onrender.com` with the actual hostname. Deploy only the deploy/vercel directory as an Other project on Vercel. Verify /up, sign-in and form submissions through the public URL, facility isolation, and photo retrieval after a redeploy.
+OpenAI Codex assisted with application implementation, RSpec and Cucumber tests, deployment configuration, browser checks, and documentation.
