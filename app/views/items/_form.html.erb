@@ -1,5 +1,5 @@
 <%= form_with model: @item, class: "panel" do |f| %>
-<% @item.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+<%= render "shared/form_errors", record: @item %>
 <% if @item.new_record? %><fieldset class="kind-picker"><legend>Report type</legend><div class="segments">
   <% [["found","Found item"], ["lost","Lost notice"]].each do |value,label| %>
     <%= f.radio_button :kind, value %><%= f.label :kind, label, value: value %>
@@ -12,12 +12,13 @@
   <div data-presets hidden>
     <label for="place-query">Find a campus place</label>
     <input type="search" id="place-query" placeholder="Search a building, college or outdoor area">
-    <label for="known-location">Add a possible location</label>
+    <label for="known-location">Possible location</label>
     <select id="known-location">
       <option value="">Choose a place…</option>
       <%= grouped_options_for_select(ApplicationHelper::CAMPUS_PLACES) %>
     </select>
-    <small aria-live="polite" data-place-feedback></small>
+    <button type="button" class="add-location" data-add-place disabled>Add location</button>
+    <small role="status" data-place-feedback></small>
   </div>
   <%= f.label :location, "Where found or last seen" %>
   <small id="location-help">List one possible place per line, or describe your route. Leave blank if you’re unsure.</small>

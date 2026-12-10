@@ -19,7 +19,7 @@
     <p>This item was recovered. Clues are closed.</p>
   <% elsif current_user && current_user.id != item.reporter_id %>
     <%= form_with model: [item, clue] do |f| %>
-      <% clue.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+      <%= render "shared/form_errors", record: clue %>
       <%= f.label :body, "Leave a clue" %>
       <p id="clue-help" class="muted">Share a note, a photo, or both. Clues are public. Keep contact details private.</p>
       <%= f.text_area :body, rows: 3, maxlength: Clue::MAX_LENGTH, aria: { describedby: "clue-help" } %>

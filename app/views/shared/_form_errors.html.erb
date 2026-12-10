@@ -1,0 +1,10 @@
+<% if record.errors.any? %>
+  <div class="flash alert" role="alert" tabindex="-1" autofocus aria-labelledby="form-errors-title">
+    <p id="form-errors-title"><strong>Check the following fields</strong></p>
+    <ul>
+      <% record.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>

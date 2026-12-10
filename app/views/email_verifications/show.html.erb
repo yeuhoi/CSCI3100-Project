@@ -1,3 +1,4 @@
+<% content_for :title, "Enter verification code" %>
 <h1>Enter verification code</h1>
 <%= form_with url: email_verification_path, method: :patch, class: "panel" do |f| %>
   <p>Verification address: <%= @email %></p>

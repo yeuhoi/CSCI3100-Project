@@ -1,3 +1,4 @@
+<% content_for :title, @queue ? "Facility desk" : "My activity" %>
 <% if @queue %>
 <h1>Facility desk</h1><p><%= current_user.facility.name %></p>
 <section class="panel"><h2>Ready for collection</h2>

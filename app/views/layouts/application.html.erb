@@ -16,8 +16,8 @@
 <% else %><%= link_to "Sign in", new_session_path, class: "account" %><% end %>
 <button hidden type="button" class="theme-toggle" role="switch" aria-label="Night mode" aria-checked="false"></button>
 </nav></header>
-<main id="main">
-<% flash.each do |key,message| %><p role="status" class="flash <%= key %>"><%= message %></p><% end %>
+<main id="main" tabindex="-1">
+<% flash.each do |key,message| %><p role="<%= key == "alert" ? "alert" : "status" %>" class="flash <%= key %>"><%= message %></p><% end %>
 <%= yield %></main>
 <footer>CUFind · CSCI3100 course project</footer>
 </body></html>

@@ -20,7 +20,8 @@
       try { localStorage.setItem(key, root.dataset.theme); } catch { /* Keep the choice for this page. */ }
       refresh();
     });
-    system.addEventListener("change", refresh);
+    if (system.addEventListener) system.addEventListener("change", refresh);
+    else system.addListener(refresh);
     refresh();
   });
 })();
