@@ -2,6 +2,10 @@
   "framework": null,
   "rewrites": [
     {
+      "source": "/",
+      "destination": "https://cufind.onrender.com/"
+    },
+    {
       "source": "/:path*",
       "destination": "https://cufind.onrender.com/:path*"
     }

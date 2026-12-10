@@ -8,6 +8,6 @@ abort "Expected the HTTPS origin of your Render web service" unless origin.is_a?
 
 config = {
   "framework" => nil,
-  "rewrites" => [{ "source" => "/:path*", "destination" => "https://#{origin.host}/:path*" }]
+  "rewrites" => [{ "source" => "/", "destination" => "https://#{origin.host}/" }, { "source" => "/:path*", "destination" => "https://#{origin.host}/:path*" }]
 }
 File.write(File.join(__dir__, "vercel.json"), JSON.pretty_generate(config) + "\n")
