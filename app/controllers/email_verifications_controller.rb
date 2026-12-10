@@ -5,7 +5,7 @@ class EmailVerificationsController < ApplicationController
 
   def create
     email = params[:email].to_s.strip.downcase
-    unless email.bytesize <= 254 && EmailChallenge::ADDRESS.match?(email)
+    unless email.bytesize <= 254 && User::CUHK_EMAIL.match?(email)
       return redirect_to new_email_verification_path, alert: "Enter a CUHK student or staff email address."
     end
     if Rails.env.production? && ENV["CUFIND_SMTP_HOST"].blank?

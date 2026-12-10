@@ -1,0 +1,15 @@
+<h1>Create an account</h1>
+<%= form_with model: @user, url: registration_path, class: "panel" do |f| %>
+  <% @user.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+  <%= f.label :name, "Display name" %>
+  <%= f.text_field :name, required: true, maxlength: 80, autocomplete: "name" %>
+  <%= f.label :email, "CUHK email address" %>
+  <%= f.email_field :email, required: true, maxlength: 254, autocomplete: "username", aria: { describedby: "campus-email-help" } %>
+  <small id="campus-email-help">Use an @link.cuhk.edu.hk or @cuhk.edu.hk address.</small>
+  <%= f.label :password, "CUFind password" %>
+  <%= f.password_field :password, required: true, minlength: 12, maxlength: 72, autocomplete: "new-password", aria: { describedby: "registration-password-help" } %>
+  <small id="registration-password-help">Use at least 12 characters and a password unique to CUFind.</small>
+  <%= f.label :password_confirmation, "Confirm password" %>
+  <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+  <div class="actions"><%= f.submit "Create account" %><%= link_to "Sign in", new_session_path %></div>
+<% end %>
