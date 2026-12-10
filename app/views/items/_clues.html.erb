@@ -1,12 +1,17 @@
 <section id="clues" class="panel" aria-labelledby="clues-heading">
   <h2 id="clues-heading">Clues from the community</h2>
-  <% clues = item.clues.includes(:user).order(:id) %>
+  <% clues = item.clues.with_attached_photo.includes(:user).order(:id) %>
   <% if clues.empty? %><p>No clues yet.</p><% end %>
   <% clues.each do |posted_clue| %>
     <article class="clue">
       <p class="muted"><%= posted_clue.author_label || "CUFind member" %> ·
         <%= time_tag posted_clue.created_at, posted_clue.created_at.in_time_zone("Hong Kong").strftime("%d %b %Y, %H:%M HKT") %></p>
-      <p class="clue-body"><%= posted_clue.body %></p>
+      <% if posted_clue.body.present? %><p class="clue-body"><%= posted_clue.body %></p><% end %>
+      <% if posted_clue.photo.attached? %>
+        <%= link_to rails_blob_path(posted_clue.photo, only_path: true) do %>
+          <%= image_tag rails_blob_path(posted_clue.photo, only_path: true), alt: "Open full-size clue photo", class: "photo", loading: "lazy" %>
+        <% end %>
+      <% end %>
     </article>
   <% end %>
 
@@ -14,8 +19,11 @@
     <%= form_with model: [item, clue] do |f| %>
       <% clue.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
       <%= f.label :body, "Leave a clue" %>
-      <p id="clue-help" class="muted">Share where or when you saw the item. Clues are public. Keep contact details private.</p>
-      <%= f.text_area :body, required: true, rows: 3, maxlength: Clue::MAX_LENGTH, aria: { describedby: "clue-help" } %>
+      <p id="clue-help" class="muted">Share a note, a photo, or both. Clues are public. Keep contact details private.</p>
+      <%= f.text_area :body, rows: 3, maxlength: Clue::MAX_LENGTH, aria: { describedby: "clue-help" } %>
+      <%= f.label :photo, "Clue photo (optional)" %>
+      <%= f.file_field :photo, accept: Clue::PHOTO_TYPES.join(","), aria: { describedby: "clue-photo-help" } %>
+      <small id="clue-photo-help">JPEG or PNG, up to 4 MB.</small>
       <div class="actions"><%= f.submit "Post clue" %></div>
     <% end %>
   <% elsif current_user.nil? %>

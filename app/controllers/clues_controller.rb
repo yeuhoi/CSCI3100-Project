@@ -5,7 +5,7 @@ class CluesController < ApplicationController
     @item = Item.where(kind: "lost", status: "notice").find(params[:item_id])
     return head :forbidden if @item.reporter_id == current_user.id
 
-    @clue = @item.clues.build(params.expect(clue: [:body]).merge(user: current_user))
+    @clue = @item.clues.build(params.expect(clue: [:body, :photo]).merge(user: current_user))
     if @clue.save
       redirect_to item_path(@item, anchor: "clues"), notice: "Clue posted.", status: :see_other
     else

@@ -40,7 +40,34 @@ RSpec.describe "Lost notice clues", type: :request do
     sign_in(reader)
     post item_clues_path(notice), params: { clue: { body: " " } }
     expect(response).to have_http_status(:unprocessable_entity)
-    expect(response.body).to include("Leave a clue", "can&#39;t be blank")
+    expect(response.body).to include("Leave a clue", "unless you attach a photo")
     expect(notice.clues).to be_empty
   end
+
+  it "publishes a photo-only clue and serves its image" do
+    sign_in(reader)
+    png = Rails.root.join("public/icon.png")
+    upload = Rack::Test::UploadedFile.new(png, "image/png")
+    post item_clues_path(notice), params: { clue: { photo: upload } }
+    expect(response).to redirect_to(item_path(notice, anchor: "clues"))
+    blob = notice.clues.sole.photo.blob
+    follow_redirect!
+    expect(response.body).to include("Open full-size clue photo")
+    get rails_blob_path(blob)
+    follow_redirect!
+    expect(response.media_type).to eq("image/png")
+    expect(response.body.b).to eq(File.binread(png))
+  ensure
+    blob&.delete
+  end
+
+  it "rejects a non-image attachment and keeps the comment off the notice" do
+    sign_in(reader)
+    upload = Rack::Test::UploadedFile.new(Rails.root.join("README.md"), "text/plain")
+    post item_clues_path(notice), params: { clue: { body: "Check here", photo: upload } }
+    expect(response).to have_http_status(422)
+    expect(response.body).to include("must be a JPEG or PNG up to 4 MB")
+    expect(notice.clues).to be_empty
+  end
+
 end
