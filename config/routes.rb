@@ -4,6 +4,7 @@ Rails.application.routes.draw do
   resource :session, only: [:new, :create, :destroy]
   resource :email_verification, only: [:new, :create, :show, :update]
   resources :items, except: :destroy do
+    resources :clues, only: :create
     member do
       patch :receive
       patch :collect

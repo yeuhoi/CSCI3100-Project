@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -55,6 +55,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_010000) do
     t.index ["item_id"], name: "one_approved_claim_per_item", unique: true, where: "((status)::text = 'approved'::text)"
     t.index ["user_id"], name: "index_claims_on_user_id"
     t.check_constraint "status::text = ANY (ARRAY['approved'::character varying::text, 'pending'::character varying::text, 'declined'::character varying::text])"
+  end
+
+  create_table "clues", force: :cascade do |t|
+    t.bigint "item_id", null: false
+    t.bigint "user_id", null: false
+    t.string "body", limit: 500, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["item_id"], name: "index_clues_on_item_id"
+    t.index ["user_id"], name: "index_clues_on_user_id"
   end
 
   create_table "email_challenges", force: :cascade do |t|
@@ -104,6 +114,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_010000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "claims", "items"
   add_foreign_key "claims", "users"
+  add_foreign_key "clues", "items"
+  add_foreign_key "clues", "users"
   add_foreign_key "items", "facilities"
   add_foreign_key "items", "users", column: "collected_by_id"
   add_foreign_key "items", "users", column: "reporter_id"

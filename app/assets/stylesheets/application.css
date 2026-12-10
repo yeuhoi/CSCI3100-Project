@@ -128,3 +128,8 @@ nav .brand { color: var(--accent) }
   nav a, nav .plain { padding-inline: 6px }
 }
 .map-links { display: inline-flex; flex-wrap: wrap; gap: 6px 16px }
+
+#clues { scroll-margin-top: 100px }
+.clue { padding-block: 12px; border-bottom: 1px solid var(--rule) }
+.clue p { margin: 0 }
+.clue-body { white-space: pre-wrap }

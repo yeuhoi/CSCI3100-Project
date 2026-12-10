@@ -3,13 +3,13 @@
 <div class="panel"><span class="state"><%= @item.status.capitalize %></span><p><%= @item.description %></p>
 <dl><dt>Facility</dt><dd><%= @item.facility.name %></dd><dt><%= @item.kind == "lost" ? "Last seen" : "Found at" %></dt><dd><%= @item.location.lines.map(&:strip).join(" / ") %></dd>
 <% if @item.holding_location %><dt>Held at</dt><dd><%= @item.holding_location %></dd><% end %></dl>
-<%= render "map", campus_only: true %>
+<%= render "items/map", campus_only: true %>
 <% if @item.photo.attached? %><%= image_tag @item.photo, alt: "Reported item", class: "photo" %><% end %>
 <% if current_user == @item.reporter && ["notice","awaiting receipt"].include?(@item.status) %><p><%= link_to "Edit report", edit_item_path(@item) %></p><% end %></div>
 <% if @item.status == "awaiting receipt" %><p>Claims open once facility staff confirm receipt.</p><% end %>
 <% if current_user&.manages?(@item) && @item.kind == "found" %>
 <section class="panel"><h2>Facility desk</h2>
-<% if @item.status == "collected" %><p><%= render "collection_record", item: @item %></p>
+<% if @item.status == "collected" %><p><%= render "items/collection_record", item: @item %></p>
 <% elsif @item.claims.exists?(status: "approved") %>
 <p>Check the approved claimant’s details below. Record collection once you hand over the item.</p>
 <% elsif @item.status == "available" %><p>No claim to review yet. The owner can submit evidence using the claim form below.</p>
@@ -27,3 +27,6 @@
 <%= f.label :evidence, "Private ownership evidence" %><%= f.text_area :evidence, required: true %>
 <%= f.label :contact, "Private contact details" %><%= f.text_field :contact, required: true %><div class="actions"><%= f.submit "Submit claim" %></div><% end %>
 <% elsif current_user %><%= link_to "Track your claim", activity_path %><% else %><%= link_to "Sign in to claim", new_session_path %><% end %><% end %>
+<% if @item.kind == "lost" && @item.status == "notice" %>
+  <%= render "items/clues", item: @item, clue: @clue || Clue.new %>
+<% end %>

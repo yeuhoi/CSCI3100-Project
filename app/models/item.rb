@@ -5,6 +5,7 @@ class Item < ApplicationRecord
   belongs_to :reporter, class_name: "User"
   belongs_to :facility
   has_many :claims
+  has_many :clues
   has_one_attached :photo
   UNKNOWN_LOCATION = "Location unknown"
   normalizes :location, with: ->(value) {

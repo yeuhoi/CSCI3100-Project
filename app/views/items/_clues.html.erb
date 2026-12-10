@@ -1,0 +1,24 @@
+<section id="clues" class="panel" aria-labelledby="clues-heading">
+  <h2 id="clues-heading">Clues from the community</h2>
+  <% clues = item.clues.includes(:user).order(:id) %>
+  <% if clues.empty? %><p>No clues yet.</p><% end %>
+  <% clues.each do |posted_clue| %>
+    <article class="clue">
+      <p class="muted"><%= posted_clue.author_label || "CUFind member" %> ·
+        <%= time_tag posted_clue.created_at, posted_clue.created_at.in_time_zone("Hong Kong").strftime("%d %b %Y, %H:%M HKT") %></p>
+      <p class="clue-body"><%= posted_clue.body %></p>
+    </article>
+  <% end %>
+
+  <% if current_user && current_user.id != item.reporter_id %>
+    <%= form_with model: [item, clue] do |f| %>
+      <% clue.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+      <%= f.label :body, "Leave a clue" %>
+      <p id="clue-help" class="muted">Share where or when you saw the item. Clues are public. Keep contact details private.</p>
+      <%= f.text_area :body, required: true, rows: 3, maxlength: Clue::MAX_LENGTH, aria: { describedby: "clue-help" } %>
+      <div class="actions"><%= f.submit "Post clue" %></div>
+    <% end %>
+  <% elsif current_user.nil? %>
+    <p><%= link_to "Sign in to leave a clue", new_session_path %></p>
+  <% end %>
+</section>
