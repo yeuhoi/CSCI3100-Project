@@ -1,0 +1,11 @@
+<h1>Set your CUFind password</h1>
+<%= form_with url: password_setup_path, method: :patch, class: "panel" do |f| %>
+  <p>Your CUHK email has been verified. Create a password for future CUFind sign-ins.</p>
+  <% @user.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
+  <%= f.label :password, "New password" %>
+  <%= f.password_field :password, required: true, minlength: 12, maxlength: 72, autocomplete: "new-password", aria: { describedby: "password-help" } %>
+  <small id="password-help">Use at least 12 characters and a password unique to CUFind.</small>
+  <%= f.label :password_confirmation, "Confirm new password" %>
+  <%= f.password_field :password_confirmation, required: true, autocomplete: "new-password" %>
+  <div class="actions"><%= f.submit "Set password and sign in" %></div>
+<% end %>

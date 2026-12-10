@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_030000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_040000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -54,7 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_030000) do
     t.index ["item_id"], name: "index_claims_on_item_id"
     t.index ["item_id"], name: "one_approved_claim_per_item", unique: true, where: "((status)::text = 'approved'::text)"
     t.index ["user_id"], name: "index_claims_on_user_id"
-    t.check_constraint "status::text = ANY (ARRAY['approved'::character varying, 'pending'::character varying, 'declined'::character varying]::text[])"
+    t.check_constraint "status::text = ANY (ARRAY['approved'::character varying::text, 'pending'::character varying::text, 'declined'::character varying::text])"
   end
 
   create_table "clues", force: :cascade do |t|
@@ -97,7 +97,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_030000) do
     t.index ["collected_by_id"], name: "index_items_on_collected_by_id"
     t.index ["facility_id"], name: "index_items_on_facility_id"
     t.index ["reporter_id"], name: "index_items_on_reporter_id"
-    t.check_constraint "kind::text = 'lost'::text AND (status::text = ANY (ARRAY['notice'::character varying, 'recovered'::character varying]::text[])) OR kind::text = 'found'::text AND (status::text = ANY (ARRAY['awaiting receipt'::character varying, 'available'::character varying, 'claim-pending'::character varying, 'collected'::character varying]::text[]))", name: "items_kind_and_status"
+    t.check_constraint "kind::text = 'lost'::text AND (status::text = ANY (ARRAY['notice'::character varying::text, 'recovered'::character varying::text])) OR kind::text = 'found'::text AND (status::text = ANY (ARRAY['awaiting receipt'::character varying::text, 'available'::character varying::text, 'claim-pending'::character varying::text, 'collected'::character varying::text]))", name: "items_kind_and_status"
   end
 
   create_table "users", force: :cascade do |t|
@@ -106,6 +106,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_030000) do
     t.string "password_digest", null: false
     t.bigint "facility_id"
     t.datetime "email_verified_at"
+    t.datetime "password_set_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["facility_id"], name: "index_users_on_facility_id"
   end

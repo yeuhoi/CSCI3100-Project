@@ -26,12 +26,18 @@ class EmailVerificationsController < ApplicationController
 
   def update
     user = EmailChallenge.redeem(session[:verification_email], params[:code].to_s.strip)
-    if user
-      reset_session
+    unless user
+      return redirect_to email_verification_path, alert: "Invalid or expired code. Try again or request a new code."
+    end
+
+    reset_session
+    if user.password_set_at?
       session[:user_id] = user.id
       redirect_to root_path, notice: "CUHK email verified. You’re signed in."
     else
-      redirect_to email_verification_path, alert: "Invalid or expired code. Try again or request a new code."
+      session[:password_setup_user_id] = user.id
+      session[:password_setup_expires_at] = 10.minutes.from_now.to_i
+      redirect_to password_setup_path, status: :see_other
     end
   end
 end

@@ -59,9 +59,9 @@ bundle exec cucumber --publish-quiet
 bin/rails zeitwerk:check
 ```
 
-**Results** · 19 RSpec examples and 3 Cucumber scenarios passed. Running both suites together produced **96.74% line coverage** of Ruby application code under `app/` with SimpleCov. Open `coverage/index.html` after both suites complete to reproduce the report.
+**Results** · 20 RSpec examples and 3 Cucumber scenarios passed. Running both suites together produced **95.98% line coverage** of Ruby application code under `app/` with SimpleCov. Open `coverage/index.html` after both suites complete to reproduce the report.
 
-GitHub Actions runs RSpec and Cucumber against PostgreSQL. The main-branch workflow history shows the check for the submitted SHA. The linked application run covers the code immediately before this README update. [Main-branch CI history](https://github.com/yeuhoi/CSCI3100-Project/actions/workflows/test.yml?query=branch%3Amain) · [Passing application run for `1d8b24d`](https://github.com/yeuhoi/CSCI3100-Project/actions/runs/48567863997)
+GitHub Actions runs RSpec and Cucumber against PostgreSQL. The main-branch workflow history shows the check for the submitted SHA. The linked application run records the baseline before password setup was added. [Main-branch CI history](https://github.com/yeuhoi/CSCI3100-Project/actions/workflows/test.yml?query=branch%3Amain) · [Passing application run for `1d8b24d`](https://github.com/yeuhoi/CSCI3100-Project/actions/runs/48567863997)
 
 **TDD iteration** · For the facility-isolation story, a request example sent receipt, approval, collection, and edit requests as an unauthorized account. The example expected HTTP 403 and a visible explanation. The empty 403 response failed the new text assertion. The controller then rendered the **Access restricted** page with a return link. The example also checks that private evidence and contact details stay out of the other facility's views. [RSpec workflow example](spec/workflow_spec.rb)
 
@@ -69,7 +69,7 @@ GitHub Actions runs RSpec and Cucumber against PostgreSQL. The main-branch workf
 
 - **Hosting.** Vercel forwards requests to the Rails service on Render. The Render Blueprint in `render.yaml` provisions the web service and PostgreSQL database. The Vercel project uses `deploy/vercel` as its root directory.
 - **Free-tier persistence.** The Rails service may take time to wake up. Free Render PostgreSQL databases expire after 30 days. Uploaded item and clue photos use ephemeral storage and can disappear after a restart, spin-down, or redeploy. [Render free-tier limits](https://render.com/docs/free)
-- **CUHK email.** Verification accepts student `@link.cuhk.edu.hk` and staff `@cuhk.edu.hk` addresses. Development writes verification emails to `tmp/demo-mail`. The hosted service uses the seeded demo accounts for grading because live delivery requires a compatible mail provider. Mailbox verification and facility staff assignments are separate.
+- **CUHK email.** Verification accepts student `@link.cuhk.edu.hk` and staff `@cuhk.edu.hk` addresses. Development writes verification emails to `tmp/demo-mail`. After verifying the code for the first time, set a CUFind password for future sign-ins. The hosted service uses the seeded demo accounts for grading because live delivery requires a compatible mail provider. Mailbox verification and facility staff assignments are separate.
 - **Demo video.** The 2–3 minute recording is submitted separately through the course submission channel.
 
 ## Acknowledgements
