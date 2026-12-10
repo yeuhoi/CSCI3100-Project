@@ -1,0 +1,1 @@
+Collected<% if item.collected_at %> · <%= item.collected_at.in_time_zone("Hong Kong").strftime("%d %b %Y, %H:%M HKT") %> by <%= item.collected_by.name %><% else %> · Earlier handover, staff and time unavailable<% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -82,6 +82,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_010000) do
     t.text "description"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "collected_at"
+    t.bigint "collected_by_id"
+    t.index ["collected_by_id"], name: "index_items_on_collected_by_id"
     t.index ["facility_id"], name: "index_items_on_facility_id"
     t.index ["reporter_id"], name: "index_items_on_reporter_id"
     t.check_constraint "kind::text = 'lost'::text AND status::text = 'notice'::text OR kind::text = 'found'::text AND (status::text = ANY (ARRAY['awaiting receipt'::character varying::text, 'available'::character varying::text, 'claim-pending'::character varying::text, 'collected'::character varying::text]))"
@@ -102,6 +105,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_010000) do
   add_foreign_key "claims", "items"
   add_foreign_key "claims", "users"
   add_foreign_key "items", "facilities"
+  add_foreign_key "items", "users", column: "collected_by_id"
   add_foreign_key "items", "users", column: "reporter_id"
   add_foreign_key "users", "facilities"
 end

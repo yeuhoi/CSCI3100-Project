@@ -54,10 +54,13 @@ class Item < ApplicationRecord
     end
   end
 
-  def collect!
+  belongs_to :collected_by, class_name: "User", optional: true
+
+  def collect!(staff)
     with_lock do
       raise InvalidAction, "Collection requires an approved claim." unless status == "claim-pending" && claims.exists?(status: "approved")
-      update!(status: "collected")
+      raise InvalidAction, "Only this facility’s staff can record collection." unless staff.manages?(self)
+      update!(status: "collected", collected_at: Time.current, collected_by: staff)
     end
   end
 end

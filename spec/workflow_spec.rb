@@ -8,6 +8,7 @@ RSpec.describe "Facility workflow", type: :request do
   let(:other) { User.create!(email: "other@example.test", name: "Other", password: "abcdef123") }
   let(:item) { student.reports.create!(kind: "found", title: "Keys", facility: desk, category: "Other", location: "Room A") }
   let(:proof) { { evidence: "Hidden engraving", contact: "private@example.test" } }
+  let(:staff) { User.create!(email: "desk@example.test", name: "Desk", facility: desk, password: "abcdef123") }
   def login(user)
     post session_path, params: { email: user.email, password: "abcdef123" }
   end
@@ -28,7 +29,7 @@ RSpec.describe "Facility workflow", type: :request do
     item.receive!("Desk B")
     expect(item.reload.location).to eq("Room A")
     expect(item.holding_location).to eq("Desk B")
-    expect { item.collect! }.to raise_error(Item::InvalidAction)
+    expect { item.collect!(staff) }.to raise_error(Item::InvalidAction)
     expect { item.claim!(other, proof.merge(evidence: "")) }.to raise_error(ActiveRecord::RecordInvalid)
     expect(item.reload.status).to eq("available")
   end
@@ -42,9 +43,9 @@ RSpec.describe "Facility workflow", type: :request do
     expect(loser.reload.status).to eq("declined")
     expect { item.review!(loser.id, "approve") }.to raise_error(Item::InvalidAction)
     expect { Claim.transaction(requires_new: true) { loser.update_column(:status, "approved") } }.to raise_error(ActiveRecord::RecordNotUnique)
-    item.collect!
+    item.collect!(staff)
     expect(item.reload.status).to eq("collected")
-    expect { item.collect! }.to raise_error(Item::InvalidAction)
+    expect { item.collect!(staff) }.to raise_error(Item::InvalidAction)
   end
 
   it "reopens after all claims are declined" do

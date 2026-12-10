@@ -40,6 +40,11 @@ When("WMY staff approve the claim and record collection") do
   click_button "Approve"
   click_button "Record collection"
   expect(page).to have_text("Collection recorded")
+  click_link "Facility desk"
+  within(find("section", text: "Collection history")) do
+    expect(page).to have_link("Blue notebook")
+    expect(page).to have_text("HKT by Wmy")
+  end
 end
 Then("Sam can see the collected notebook in their activity") do
   sign_in_as("sam")

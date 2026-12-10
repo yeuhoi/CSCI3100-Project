@@ -1,7 +1,15 @@
-<h1>My activity</h1>
-<% if @queue %><section class="panel"><h2>Facility queue · <%= current_user.facility.name %></h2>
+<% if @queue %>
+<h1>Facility desk</h1><p><%= current_user.facility.name %></p>
+<section class="panel"><h2>Ready for collection</h2>
+<% @ready.each do |item| %><p><%= link_to item.title, item %> · <%= item.holding_location %></p><% end %>
+<p><%= @ready.empty? ? "No approved claims awaiting pickup." : "Open the report to verify the claimant and record the handover." %></p></section>
+<section class="panel"><h2>Open reports</h2>
 <% @queue.each do |item| %><p><%= link_to item.title, item %> · <%= item.status %></p><% end %>
-<%= "No open items." if @queue.empty? %></section><% end %>
+<%= "No open reports." if @queue.empty? %></section>
+<section class="panel"><h2>Collection history</h2>
+<% @collections.each do |item| %><p><%= link_to item.title, item %> · <%= render "items/collection_record", item: item %></p><% end %>
+<%= "No collections recorded yet." if @collections.empty? %></section>
+<% else %><h1>My activity</h1><% end %>
 <section class="panel"><h2>My claims</h2>
 <% @claims.each do |claim| %><h3><%= link_to claim.item.title, claim.item %></h3><p>Claim <%= claim.status %> · Item <%= claim.item.status %></p><p><%= claim.evidence %> · <%= claim.contact %></p><% end %>
 <%= "Your submitted claims will appear here." if @claims.empty? %></section>

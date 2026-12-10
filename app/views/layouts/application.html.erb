@@ -10,7 +10,7 @@
 <%= link_to "CUFind", root_path, class: "brand" %>
 <%= link_to "Browse", root_path %>
 <% if current_user %>
-<%= link_to "My activity", activity_path %>
+<%= link_to(current_user.facility ? "Facility desk" : "My activity", activity_path) %>
 <span class="account identity"><%= current_user.name %> · <%= current_user.facility&.name || current_user.affiliation %></span>
 <%= button_to "Sign out", session_path, method: :delete, class: "plain" %>
 <% else %><%= link_to "Sign in", new_session_path, class: "account" %><% end %>

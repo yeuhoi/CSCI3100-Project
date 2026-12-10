@@ -62,7 +62,7 @@ class ItemsController < ApplicationController
     redirect_to @item, notice: "Review saved."
   end
   def collect
-    @item.collect!
+    @item.collect!(current_user)
     redirect_to @item, notice: "Collection recorded."
   end
   private
