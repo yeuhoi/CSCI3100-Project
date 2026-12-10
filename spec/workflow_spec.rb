@@ -23,6 +23,18 @@ RSpec.describe "Facility workflow", type: :request do
     expect(item.reload.location).to eq("Location unknown")
   end
 
+  it "lets a desk worker submit a personal claim and prevents self-approval" do
+    item.receive!("Desk")
+    login(staff)
+    get item_path(item)
+    expect(response.body).to include("Submit claim")
+    post claim_item_path(item), params: { claim: proof }
+    claim = item.claims.find_by!(user: staff)
+    patch review_item_path(item), params: { claim_id: claim.id, decision: "approve" }
+    expect(claim.reload.status).to eq("pending")
+    expect(flash[:alert]).to include("Another staff member")
+  end
+
   it "opens claims only after receipt and keeps the found and holding places distinct" do
     expect { item.claim!(student, proof) }.to raise_error(Item::InvalidAction)
     expect { item.receive!(" ") }.to raise_error(Item::InvalidAction)
@@ -39,9 +51,9 @@ RSpec.describe "Facility workflow", type: :request do
     item.claim!(student, proof)
     item.claim!(other, proof)
     winner, loser = item.claims.order(:id)
-    item.review!(winner.id, "approve")
+    item.review!(winner.id, "approve", reviewer: staff)
     expect(loser.reload.status).to eq("declined")
-    expect { item.review!(loser.id, "approve") }.to raise_error(Item::InvalidAction)
+    expect { item.review!(loser.id, "approve", reviewer: staff) }.to raise_error(Item::InvalidAction)
     expect { Claim.transaction(requires_new: true) { loser.update_column(:status, "approved") } }.to raise_error(ActiveRecord::RecordNotUnique)
     item.collect!(staff)
     expect(item.reload.status).to eq("collected")
@@ -51,7 +63,7 @@ RSpec.describe "Facility workflow", type: :request do
   it "reopens after all claims are declined" do
     item.receive!("Desk B")
     item.claim!(student, proof)
-    item.review!(item.claims.first.id, "decline")
+    item.review!(item.claims.first.id, "decline", reviewer: staff)
     expect(item.reload.status).to eq("available")
   end
 

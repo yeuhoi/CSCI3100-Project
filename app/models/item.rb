@@ -37,9 +37,11 @@ class Item < ApplicationRecord
     end
   end
 
-  def review!(claim_id, decision)
+  def review!(claim_id, decision, reviewer:)
     with_lock do
+      raise InvalidAction, "Only this facility’s staff can review claims." unless reviewer.manages?(self)
       claim = claims.find(claim_id)
+      raise InvalidAction, "Another staff member must review your claim." if claim.user_id == reviewer.id
       raise InvalidAction, "This claim has already been reviewed." unless status == "claim-pending" && claim.status == "pending"
       case decision
       when "approve"

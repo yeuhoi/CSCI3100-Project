@@ -7,22 +7,23 @@
 <% if @item.photo.attached? %><%= image_tag @item.photo, alt: "Reported item", class: "photo" %><% end %>
 <% if current_user == @item.reporter && ["notice","awaiting receipt"].include?(@item.status) %><p><%= link_to "Edit report", edit_item_path(@item) %></p><% end %></div>
 <% if @item.status == "awaiting receipt" %><p>Claims open once facility staff confirm receipt.</p><% end %>
-<% if !current_user&.manages?(@item) && %w[available claim-pending].include?(@item.status) && !@item.claims.exists?(status: "approved") %>
-<% if current_user && !@item.claims.exists?(user: current_user) %>
-<%= form_with url: claim_item_path(@item), scope: :claim, class: "panel" do |f| %><h2>Claim this item</h2>
-<%= f.label :evidence, "Private ownership evidence" %><%= f.text_area :evidence, required: true %>
-<%= f.label :contact, "Private contact details" %><%= f.text_field :contact, required: true %><div class="actions"><%= f.submit "Submit claim" %></div><% end %>
-<% elsif current_user %><%= link_to "Track your claim", activity_path %><% else %><%= link_to "Sign in to claim", new_session_path %><% end %><% end %>
 <% if current_user&.manages?(@item) && @item.kind == "found" %>
 <section class="panel"><h2>Facility desk</h2>
 <% if @item.status == "collected" %><p><%= render "collection_record", item: @item %></p>
 <% elsif @item.claims.exists?(status: "approved") %>
 <p>Check the approved claimant’s details below. Record collection once you hand over the item.</p>
-<% elsif @item.status == "available" %><p>Awaiting a claim. Collection opens after you approve one.</p>
+<% elsif @item.status == "available" %><p>No claim to review yet. The owner can submit evidence using the claim form below.</p>
 <% elsif @item.status == "claim-pending" %><p>Review the evidence and approve a claim before recording collection.</p><% end %>
 <% if @item.status == "awaiting receipt" %><%= form_with url: receive_item_path(@item), method: :patch do |f| %>
 <%= f.label :holding_location, "Holding location" %><%= f.text_field :holding_location, required: true, placeholder: "e.g. 6/F · Lost and Found" %><div class="actions"><%= f.submit "Confirm receipt" %></div><% end %><% end %>
 <% @item.claims.includes(:user).order(:id).each do |claim| %><article><h3><%= claim.user.name %> · <%= claim.status %></h3><p><%= claim.evidence %></p><p><%= claim.contact %></p>
-<% if claim.status == "pending" %><div class="actions"><% %w[approve decline].each do |choice| %>
+<% if claim.status == "pending" && claim.user_id == current_user.id %><p>Another staff member assigned to this desk must review your claim.</p><% end %>
+<% if claim.status == "pending" && claim.user_id != current_user.id %><div class="actions"><% %w[approve decline].each do |choice| %>
 <%= button_to choice.capitalize, review_item_path(@item), method: :patch, params: { claim_id: claim.id, decision: choice } %><% end %></div><% end %></article><% end %>
 <% if @item.status == "claim-pending" && @item.claims.exists?(status: "approved") %><%= button_to "Record collection", collect_item_path(@item), method: :patch %><% end %></section><% end %>
+<% if %w[available claim-pending].include?(@item.status) && !@item.claims.exists?(status: "approved") %>
+<% if current_user && !@item.claims.exists?(user: current_user) %>
+<%= form_with url: claim_item_path(@item), scope: :claim, class: "panel" do |f| %><h2>Claim this item</h2>
+<%= f.label :evidence, "Private ownership evidence" %><%= f.text_area :evidence, required: true %>
+<%= f.label :contact, "Private contact details" %><%= f.text_field :contact, required: true %><div class="actions"><%= f.submit "Submit claim" %></div><% end %>
+<% elsif current_user %><%= link_to "Track your claim", activity_path %><% else %><%= link_to "Sign in to claim", new_session_path %><% end %><% end %>

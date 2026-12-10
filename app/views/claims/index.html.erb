@@ -4,7 +4,7 @@
 <% @ready.each do |item| %><p><%= link_to item.title, item %> · <%= item.holding_location %></p><% end %>
 <p><%= @ready.empty? ? "No approved claims awaiting pickup." : "Open the report to verify the claimant and record the handover." %></p></section>
 <section class="panel"><h2>Open reports</h2>
-<% @queue.each do |item| %><p><%= link_to item.title, item %> · <%= item.status %></p><% end %>
+<% @queue.each do |item| %><p><%= link_to item.title, item %> · <%= { "awaiting receipt" => "Confirm receipt", "available" => "Waiting for an ownership claim", "claim-pending" => "Review submitted claims" }.fetch(item.status) %></p><% end %>
 <%= "No open reports." if @queue.empty? %></section>
 <section class="panel"><h2>Collection history</h2>
 <% @collections.each do |item| %><p><%= link_to item.title, item %> · <%= render "items/collection_record", item: item %></p><% end %>

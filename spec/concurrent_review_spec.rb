@@ -10,6 +10,7 @@ RSpec.describe "Concurrent approvals" do
     item = users.first.reports.create!(facility: facility, title: "Calculator", location: "Room 2", kind: "found", category: "Electronics")
     item.receive!("Desk")
     users.each { |user| item.claim!(user, evidence: "Mark", contact: user.email) }
+    staff = User.create!(name: "Desk", email: "#{SecureRandom.uuid}@demo.test", facility: facility, password: "test-account")
     ready = Queue.new
     start = Queue.new
     threads = item.claims.pluck(:id).map do |claim_id|
@@ -18,7 +19,7 @@ RSpec.describe "Concurrent approvals" do
           copy = Item.find(item.id)
           ready << true
           start.pop
-          copy.review!(claim_id, "approve")
+          copy.review!(claim_id, "approve", reviewer: staff)
           :approved
         rescue Item::InvalidAction
           :closed
@@ -33,6 +34,7 @@ RSpec.describe "Concurrent approvals" do
     Claim.where(item_id: item.id).delete_all if item
     item&.destroy!
     users&.each(&:destroy!)
+    staff&.destroy!
     facility&.destroy!
   end
 end

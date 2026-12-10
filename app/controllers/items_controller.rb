@@ -58,7 +58,7 @@ class ItemsController < ApplicationController
     redirect_to activity_path, notice: "Your claim was submitted."
   end
   def review
-    @item.review!(params[:claim_id], params[:decision])
+    @item.review!(params[:claim_id], params[:decision], reviewer: current_user)
     redirect_to @item, notice: "Review saved."
   end
   def collect
