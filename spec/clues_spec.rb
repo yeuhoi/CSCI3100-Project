@@ -70,4 +70,26 @@ RSpec.describe "Lost notice clues", type: :request do
     expect(notice.clues).to be_empty
   end
 
+
+  it "lets only the reporter close a lost notice and preserves previous clues" do
+    sign_in(reader)
+    post item_clues_path(notice), params: { clue: { body: "Check the reading room" } }
+    patch recover_item_path(notice)
+    expect(response).to have_http_status(:forbidden)
+    expect(notice.reload.status).to eq("notice")
+
+    sign_in(owner)
+    patch recover_item_path(notice)
+    expect(response).to redirect_to(item_path(notice))
+    expect(notice.reload.status).to eq("recovered")
+
+    sign_in(reader)
+    get item_path(notice)
+    expect(response.body).to include("Check the reading room", "Clues are closed")
+    expect(response.body).not_to include("Post clue")
+    expect {
+      post item_clues_path(notice), params: { clue: { body: "A late clue" } }
+    }.not_to change(Clue, :count)
+  end
+
 end

@@ -2,7 +2,7 @@ class ItemsController < ApplicationController
   before_action :require_login, except: [:index, :show]
   before_action :load_item, except: [:index, :new, :create]
   before_action :require_staff, only: [:receive, :collect, :review]
-  before_action :require_owner, only: [:edit, :update]
+  before_action :require_owner, only: [:edit, :update, :recover]
   rescue_from Item::InvalidAction, ActiveRecord::RecordInvalid do |error|
     redirect_to @item, alert: error.message
   end
@@ -43,12 +43,17 @@ class ItemsController < ApplicationController
   end
   def update
     @item.with_lock do
-      raise Item::InvalidAction, "Received items can no longer be edited." unless ["notice", "awaiting receipt"].include?(@item.status)
+      raise Item::InvalidAction, "This report can no longer be edited." unless ["notice", "awaiting receipt"].include?(@item.status)
       @item.assign_attributes(params.require(:item).permit(:title, :category, :location, :description, :photo))
       return render(:edit, status: :unprocessable_entity) unless @item.save
     end
     redirect_to @item, notice: "Report updated."
   end
+  def recover
+    @item.recover!
+    redirect_to @item, notice: "Item marked as recovered.", status: :see_other
+  end
+
   def receive
     @item.receive!(params[:holding_location])
     redirect_to @item, notice: "Receipt confirmed."

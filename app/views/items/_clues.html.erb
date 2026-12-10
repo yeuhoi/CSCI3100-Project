@@ -15,7 +15,9 @@
     </article>
   <% end %>
 
-  <% if current_user && current_user.id != item.reporter_id %>
+  <% if item.status == "recovered" %>
+    <p>This item was recovered. Clues are closed.</p>
+  <% elsif current_user && current_user.id != item.reporter_id %>
     <%= form_with model: [item, clue] do |f| %>
       <% clue.errors.full_messages.each do |message| %><p role="alert"><%= message %></p><% end %>
       <%= f.label :body, "Leave a clue" %>

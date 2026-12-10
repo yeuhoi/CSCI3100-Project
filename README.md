@@ -31,7 +31,7 @@ Each demo account uses the synthetic password **CUFind-demo-26**.
 4. As Library staff, view the public report. Private evidence and WMY desk controls are restricted to the proper facility. The automated suite also sends direct unauthorized requests.
 5. As WMY staff, approve the claim. Open **Ready for collection**, record the handover, and check **Collection history** for the staff account and time. Sam can verify the collected status in **My activity**.
 
-Lost notices are searchable and do not accept claims. Reporters can edit their notices and unreceived found reports. Item-row locks serialize receipt, claims, decisions and collection. A PostgreSQL partial unique index enforces one approved claim per item. Approving closes other pending claims. Declining the final pending claim returns the item to available.
+Lost notices are searchable and accept community clues. The person who posted a lost notice can mark it recovered, which closes new clues and keeps existing ones visible. Reporters can edit their notices and unreceived found reports. Item-row locks serialize receipt, claims, decisions and collection. A PostgreSQL partial unique index enforces one approved claim per item. Approving closes other pending claims. Declining the final pending claim returns the item to available.
 
 ## Verification
     RAILS_ENV=test bin/rails db:prepare

@@ -27,6 +27,9 @@
 <%= f.label :evidence, "Private ownership evidence" %><%= f.text_area :evidence, required: true %>
 <%= f.label :contact, "Private contact details" %><%= f.text_field :contact, required: true %><div class="actions"><%= f.submit "Submit claim" %></div><% end %>
 <% elsif current_user %><%= link_to "Track your claim", activity_path %><% else %><%= link_to "Sign in to claim", new_session_path %><% end %><% end %>
-<% if @item.kind == "lost" && @item.status == "notice" %>
+<% if @item.kind == "lost" %>
+  <% if @item.status == "notice" && current_user == @item.reporter %>
+    <div class="actions"><%= button_to "Mark as recovered", recover_item_path(@item), method: :patch %></div>
+  <% end %>
   <%= render "items/clues", item: @item, clue: @clue || Clue.new %>
 <% end %>

@@ -6,6 +6,7 @@ Rails.application.routes.draw do
   resources :items, except: :destroy do
     resources :clues, only: :create
     member do
+      patch :recover
       patch :receive
       patch :collect
       post :claim

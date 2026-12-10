@@ -1,7 +1,7 @@
 class Item < ApplicationRecord
   class InvalidAction < StandardError; end
   CATEGORIES = %w[Electronics Accessories Stationery Clothing Other].freeze
-  STATUSES = ["notice", "awaiting receipt", "available", "claim-pending", "collected"].freeze
+  STATUSES = ["notice", "recovered", "awaiting receipt", "available", "claim-pending", "collected"].freeze
   belongs_to :reporter, class_name: "User"
   belongs_to :facility
   has_many :claims
@@ -19,6 +19,13 @@ class Item < ApplicationRecord
   validate do
     if photo.attached?
       errors.add(:photo, "must be a JPEG or PNG under 5 MB") unless %w[image/jpeg image/png].include?(photo.content_type) && photo.byte_size <= 5.megabytes
+    end
+  end
+
+  def recover!
+    with_lock do
+      raise InvalidAction, "Only an open lost notice can be marked as recovered." unless kind == "lost" && status == "notice"
+      update!(status: "recovered")
     end
   end
 
