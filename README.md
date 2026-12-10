@@ -61,7 +61,9 @@ bin/rails zeitwerk:check
 
 **Results** · 24 RSpec examples and 4 Cucumber scenarios passed. Running both suites together produced **95.18% line coverage** of Ruby application code under `app/` with SimpleCov. Open `coverage/index.html` after both suites complete to reproduce the report.
 
-GitHub Actions runs RSpec and Cucumber against PostgreSQL. The main-branch workflow history shows the check for the submitted SHA. The linked application run records the baseline before password setup was added. [Main-branch CI history](https://github.com/yeuhoi/CSCI3100-Project/actions/workflows/test.yml?query=branch%3Amain) · [Passing application run for `1d8b24d`](https://github.com/yeuhoi/CSCI3100-Project/actions/runs/48567863997)
+GitHub Actions runs RSpec and Cucumber against PostgreSQL. The latest test-code revision, `aec5be1`, passed both suites. The main-branch history also lists the run for this README revision. [Passing facility-isolation CI run](https://github.com/yeuhoi/CSCI3100-Project/actions/runs/48586268820) · [Main-branch CI history](https://github.com/yeuhoi/CSCI3100-Project/actions/workflows/test.yml?query=branch%3Amain)
+
+**Cross-facility acceptance scenario** · University Library staff can view the public WMY notebook listing. Sam’s ownership evidence, contact details, and the approval button are absent from that view. A direct approval request returns HTTP 403 and displays **Access restricted**. Sam’s claim remains pending. [Cucumber scenario](features/collection.feature#L9)
 
 **TDD iteration** · For the facility-isolation story, a request example sent receipt, approval, collection, and edit requests as an unauthorized account. The example expected HTTP 403 and a visible explanation. The empty 403 response failed the new text assertion. The controller then rendered the **Access restricted** page with a return link. The example also checks that private evidence and contact details stay out of the other facility's views. [RSpec workflow example](spec/workflow_spec.rb)
 
