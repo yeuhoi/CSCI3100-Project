@@ -70,3 +70,29 @@ When("I select the WMY printing station on Browse") do
   expect(page).to have_link("CUHK campus map ↗")
   expect(page).not_to have_link("WMY 6/F floor plan ↗")
 end
+
+When("University Library staff open the WMY report") do
+  sign_in_as("library")
+  click_link "Blue notebook"
+end
+
+Then("they can see the listing but cannot see the claim details or approval control") do
+  expect(page).to have_css("h1", text: "Blue notebook")
+  expect(page).to have_text("WMY Learning Commons")
+  expect(page).not_to have_text("Initials on last page")
+  expect(page).not_to have_text("sam@example.test")
+  expect(page).not_to have_button("Approve")
+end
+
+When("they send an approval request directly") do
+  item = Item.find_by!(title: "Blue notebook")
+  @wmy_claim = item.claims.sole
+  approval_path = Rails.application.routes.url_helpers.review_item_path(item)
+  page.driver.submit :patch, approval_path, { claim_id: @wmy_claim.id, decision: "approve" }
+end
+
+Then("access is restricted and Sam's claim remains pending") do
+  expect(page.status_code).to eq(403)
+  expect(page).to have_css("h1", text: "Access restricted")
+  expect(@wmy_claim.reload.status).to eq("pending")
+end

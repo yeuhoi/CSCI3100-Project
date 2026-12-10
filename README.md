@@ -59,7 +59,7 @@ bundle exec cucumber --publish-quiet
 bin/rails zeitwerk:check
 ```
 
-**Results** · 24 RSpec examples and 3 Cucumber scenarios passed. Running both suites together produced **95.18% line coverage** of Ruby application code under `app/` with SimpleCov. Open `coverage/index.html` after both suites complete to reproduce the report.
+**Results** · 24 RSpec examples and 4 Cucumber scenarios passed. Running both suites together produced **95.18% line coverage** of Ruby application code under `app/` with SimpleCov. Open `coverage/index.html` after both suites complete to reproduce the report.
 
 GitHub Actions runs RSpec and Cucumber against PostgreSQL. The main-branch workflow history shows the check for the submitted SHA. The linked application run records the baseline before password setup was added. [Main-branch CI history](https://github.com/yeuhoi/CSCI3100-Project/actions/workflows/test.yml?query=branch%3Amain) · [Passing application run for `1d8b24d`](https://github.com/yeuhoi/CSCI3100-Project/actions/runs/48567863997)
 
