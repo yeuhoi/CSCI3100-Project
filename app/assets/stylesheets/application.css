@@ -11,29 +11,50 @@
   --glass-edge: light-dark(#cdbed1, #63546c);
   --wash: light-dark(#e8d8ee, #372243);
   --warmth: light-dark(#f5e7c8, #342a25);
-  --edge: inset 0 1px 1px light-dark(#ffffffed,#faf0ff29), 0 3px 12px #291b360d;
+  --display-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --glass-rim: light-dark(#fffffff2, #ebcbff58);
+  --glass-bottom-rim: light-dark(#85659357, #b78acd24);
+  --glass-shadow: light-dark(#43245124, #0d081385);
+  --edge: inset 0 1px 0 var(--glass-rim),
+          inset 0 -1px 0 var(--glass-bottom-rim),
+          0 3px 6px var(--glass-shadow),
+          0 14px 32px -19px var(--glass-shadow);
   font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--ink);
   background: var(--sheet);
 }
 * { box-sizing: border-box }
-body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse 70% 340px at 82% 0,var(--wash),transparent),linear-gradient(165deg,var(--warmth),transparent 550px) }
+body { margin: 0; min-height: 100vh; background:
+    radial-gradient(ellipse min(68vw, 820px) 360px at 81% 75px, var(--wash), transparent),
+    radial-gradient(ellipse min(47vw, 640px) 290px at 9% 220px, var(--warmth), transparent) }
 header, main, footer { width: min(1080px, 92%); margin-inline: auto }
 header { position: sticky; z-index: 3; top: 8px; padding-top: 8px }
 nav { display: flex; align-items: center; gap: 6px; padding: 5px 12px; min-height: 54px; border-radius: 26px }
 nav, .filter-bar, .segments { background: var(--glass); border: 1px solid var(--glass-edge); box-shadow: var(--edge) }
-@supports ((backdrop-filter: blur(18px)) or (-webkit-backdrop-filter: blur(18px))) {
-  nav,.filter-bar,.segments { background: linear-gradient(155deg,light-dark(#fffdf9d4,#46334fc9),light-dark(#f2eaf4aa,#2b2233c2)); -webkit-backdrop-filter: saturate(1.25) blur(18px); backdrop-filter: saturate(1.25) blur(18px) }
+@supports ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
+  nav, .filter-bar, .segments {
+    background:
+      linear-gradient(112deg, light-dark(#ffffff8a, #e0a5ff22), transparent 54%),
+      linear-gradient(165deg, light-dark(#fffcf785, #4e335e8c), light-dark(#f5e6fc59, #251b2dc7));
+    -webkit-backdrop-filter: blur(20px) saturate(1.5);
+    backdrop-filter: blur(20px) saturate(1.5);
+  }
+  nav { box-shadow: var(--edge), inset 0 0 7px light-dark(#ffffffab, #c693ed1d) }
+  .filter-bar { box-shadow: var(--edge), inset 0 0 14px light-dark(#ffffffb8, #c693ed22) }
 }
 nav a, nav button { display: inline-flex; align-items: center; padding: 7px 12px; min-height: 44px; text-decoration: none; font-size: .92rem; color: var(--ink) }
-nav .brand { font: 700 25px/1 Georgia,serif; letter-spacing: -.065em; padding-right: 16px; margin-right: 4px; border-right: 1px solid var(--rule) }
+nav .brand { font: 700 25px/1 var(--display-font); letter-spacing: -.034em; padding-right: 16px; margin-right: 4px; border-right: 1px solid var(--rule) }
 .account { margin-left: auto }
 .identity { font-size: .85rem; color: var(--muted) }
 main { min-height: 72vh; padding-block: clamp(28px,5vw,64px) 48px }
 h1,h2,h3,p { overflow-wrap: anywhere }
 h1,h2,h3 { margin: 0; line-height: 1.12 }
 h1 { font: normal clamp(40px,6vw,74px)/1.08 Georgia,serif; letter-spacing: -.052em; margin-block: .18em .38em }
-h1 i { font-weight: normal; color: var(--gold) }
+.hero h1 {
+  font: 700 clamp(38px, 7vw, 78px)/1.04 var(--display-font);
+  letter-spacing: -.052em;
+}
+.hero h1 span { color: var(--gold) }
 h2 { font: normal 27px/1.18 Georgia,serif; letter-spacing: -.025em }
 h3 { font-size: 21px; letter-spacing: -.028em }
 a { color: var(--accent); text-underline-offset: 4px }
@@ -47,6 +68,10 @@ a:hover { text-decoration: underline }
 label,legend,dt { font-size: .89rem; font-weight: 600 }
 label { display: block; margin: 18px 0 5px }
 .filter-bar label { margin: 0 0 4px }
+.filter-bar input[type=search], .filter-bar select {
+  box-shadow: inset 0 2px 5px light-dark(#45215610, #160c1f58),
+              0 1px 0 light-dark(#ffffffed, #e5b4ff2d);
+}
 input,select,textarea,button { font: inherit; max-width: 100% }
 input:not([type=submit],[type=radio]), select, textarea { width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px; color: var(--ink); border: 1px solid light-dark(#a195a6,#84718f); border-radius: 9px; background-color: var(--field) }
 select { appearance: auto; cursor: pointer }
@@ -104,12 +129,17 @@ footer { padding-block: 18px 28px; border-top: 1px solid var(--rule); font-size:
   .report-copy { grid-column: 1 / -1; grid-row: 2 }
   .state { grid-column: 2; grid-row: 1 }
   .filter-bar { padding: 12px }
-  .keyword { grid-column: 1 / -1 }
+  .keyword, .location-filter { grid-column: 1 / -1 }
   .filter-bar input[type=submit] { width: 100% }
 }
 @media (max-width: 350px) { .filter-bar { grid-template-columns: 1fr } nav { flex-wrap: wrap } }
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
-  nav,.filter-bar,.segments { background: var(--glass); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: var(--glass-edge) }
+  nav, .filter-bar, .segments {
+    background: var(--glass);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
 }
 @media (forced-colors: active) { .segments input:checked + label { outline: 2px solid SelectedItem } }
 
@@ -118,8 +148,17 @@ footer { padding-block: 18px 28px; border-top: 1px solid var(--rule); font-size:
 nav .brand { color: var(--accent) }
 .theme-toggle {
   width: 44px; height: 44px; padding: 0; flex: 0 0 auto;
-  color: var(--gold); background: var(--glass); border: 1px solid var(--glass-edge);
+  appearance: none; color: var(--gold); background: var(--glass); border: 1px solid var(--glass-edge);
   box-shadow: var(--edge); font: 24px/1 system-ui, sans-serif;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  nav a, nav button, .button, .filter-bar input[type=submit] {
+    transition: background-color 140ms ease-out, transform 140ms ease-out;
+  }
+  nav a:not(.brand):hover, .theme-toggle:hover { background-color: light-dark(#ffffff90, #ead1ff20) }
+  nav a:not(.brand) { border-radius: 22px }
+  .button:hover, .filter-bar input[type=submit]:hover { transform: translateY(-1px) }
+  .button:active, .filter-bar input[type=submit]:active { transform: translateY(0) }
 }
 .theme-toggle[hidden] { display: none }
 @media (max-width: 420px) {

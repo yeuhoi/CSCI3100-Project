@@ -1,7 +1,7 @@
 <section class="hero">
   <div>
     <p class="eyebrow">The Chinese University of Hong Kong</p>
-    <h1>Lost <i>&amp;</i> found</h1>
+    <h1>Lost <span>&amp;</span> found</h1>
   </div>
   <%= link_to "Report an item", new_item_path, class: "button add-report" %>
 </section>
@@ -9,7 +9,7 @@
 <%= form_with url: root_path, method: :get, class: "filter-bar", role: "search" do |f| %>
   <div class="keyword"><%= f.label :q, "Keyword" %>
     <%= f.search_field :q, value: params[:q], placeholder: "Item or location" %></div>
-  <div><%= f.label :place, "Facility or location" %>
+  <div class="location-filter"><%= f.label :place, "Facility or location" %>
     <%= f.select :place, grouped_options_for_select(@browse_places, @selected_place), { include_blank: "Anywhere on campus" } %></div>
   <% { category: Item::CATEGORIES, status: Item::STATUSES }.each do |key, values| %>
     <div><%= f.label key %><%= f.select key, values, { include_blank: "All", selected: params[key] } %></div>
