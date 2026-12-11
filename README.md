@@ -8,6 +8,8 @@ CSCI3100 course demonstration for **Option B, Lost and Found for CUHK Facilities
 
 CUFind helps students report and find missing belongings. Staff at the WMY Learning Commons and University Library desks manage receipt, claims, and pickup for their own facilities.
 
+CUFind uses Rails MVC and REST-style routes for reporting and collection, with server-side permission checks for each facility. The project applies TDD and BDD through RSpec and Cucumber, and GitHub Actions runs both suites.
+
 ## Demo accounts
 
 Open [Sign in](https://cufind-campus.vercel.app/session/new). Each account uses the demo password `CUFind-demo-26`. Use fictional item details, photos, evidence, and contact information.
@@ -33,17 +35,6 @@ Open [Sign in](https://cufind-campus.vercel.app/session/new). Each account uses 
 - Lost notices accept public clues with an optional JPEG or PNG photo. The reporter can mark the item **Recovered**, which closes new clues and keeps earlier ones visible.
 - Found items accept claims after staff confirm receipt. Claim evidence and contact details are visible to the claimant and responsible desk. Staff from another facility cannot approve or record collection. Staff cannot approve their own claims.
 - A PostgreSQL partial unique index enforces one approved claim per item. Item-row locks serialize updates. Approval closes competing pending claims, and declining the final pending claim makes the item available again. Collection requires an approved claim.
-
-## How CUFind applies CSCI3100
-
-| Course topic | Example in CUFind |
-| --- | --- |
-| **Chapter 3 · SaaS architecture and HTTP** | Browsing uses `GET`, creating a report uses `POST`, and recording collection uses `PATCH`. Library staff can read a public WMY report, while Rails returns HTTP 403 if they try to approve its claim. [Routes](config/routes.rb) · [Items controller](app/controllers/items_controller.rb) |
-| **Chapter 4 · Rails MVC and persistence** | When a student publishes a report, the controller accepts the report fields, the `Item` model validates and saves the record through Active Record, and the ERB view presents its current status. [Items controller](app/controllers/items_controller.rb) · [Item model](app/models/item.rb) · [Report view](app/views/items/show.html.erb) |
-| **Chapter 5 · Advanced Rails** | Active Record associations connect items to facilities, reporters, and claims. Session authentication identifies the current user, and a controller filter checks their facility before staff actions. A row lock and a PostgreSQL unique index enforce one approved claim even if two staff members act at the same time. [Item model](app/models/item.rb) · [User model](app/models/user.rb) · [Concurrent approval test](spec/concurrent_review_spec.rb) |
-| **Chapter 6 · JavaScript and accessible HTML** | The location picker listens for browser events and updates the report form. It uses a labeled native select and an explicit **Add location** button, so keyboard users can move through options before adding a place. The form also accepts locations typed directly. [Location picker](app/assets/javascripts/location_picker.js) · [Report form](app/views/items/_form.html.erb) |
-| **Chapter 7 · BDD and acceptance testing** | Given/When/Then scenarios turn the report-to-collection user story and the cross-facility restriction into executable examples. Capybara drives the student and staff forms. [Cucumber scenarios](features/collection.feature) |
-| **Chapter 8 · TDD, regression tests, and coverage** | The access-denial request test specifies both HTTP 403 and the visible **Access restricted** message. SimpleCov measures which application lines the two suites exercise, and GitHub Actions runs both suites against PostgreSQL. [RSpec workflow example](spec/workflow_spec.rb) · [CI workflow](.github/workflows/test.yml) |
 
 ## Run locally
 
