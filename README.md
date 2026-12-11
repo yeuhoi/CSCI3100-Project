@@ -40,20 +40,17 @@ This is the course distinction between **authentication** and **authorization**.
 
 ```mermaid
 flowchart TD
-    A["Sign in and publish a report"] --> B{"Report type"}
-    B -->|Lost| L["Public lost notice"]
-    L --> C["Other members may share clues or photos"]
-    L --> R["Reporter marks item recovered and closes new clues"]
-    B -->|Found| F["Awaiting receipt"]
-    F -->|Assigned staff confirm receipt| V["Available to claim"]
-    V -->|Member submits private evidence| P["Claim pending"]
-    P -->|All claims declined| V
-    P -->|Assigned staff approve one claim| Q["Ready for collection"]
-    Q -->|Assigned staff record handover| H["Collected"]
-    H --> S["Staff see collection history and claimant sees final status"]
+    Report["Publish a report"] --> Lost["Lost notice"]
+    Lost --> Clues["Members share clues"]
+    Lost --> Recovered["Reporter marks it recovered"]
+    Report --> Found["Found report"]
+    Found --> Receipt["Staff confirm receipt"]
+    Receipt --> Claim["Member submits a claim"]
+    Claim --> Approval["Staff approve the claim"]
+    Approval --> Collection["Staff record collection"]
 ```
 
-The workflow starts with a browser form and follows the class’s **Rails MVC** pattern. A route sends the request to a controller, the model applies the business rules, and an ERB view displays the result. **Ready for collection** is the desk’s label for an item with an approved claim. [Rails routes](config/routes.rb) · [Item model](app/models/item.rb)
+This follows **Rails MVC**. The controller receives the request, the model checks the rules, and the view shows the result.
 
 ## Walk through a claim
 
@@ -73,23 +70,16 @@ The workflow starts with a browser form and follows the class’s **Rails MVC** 
 ## Database workflow
 
 ```mermaid
-erDiagram
-    FACILITIES o|--o{ USERS : assigns_staff
-    FACILITIES ||--o{ ITEMS : manages
-    USERS ||--o{ ITEMS : reports
-    USERS o|--o{ ITEMS : records_collection
-    USERS ||--o{ CLAIMS : submits
-    ITEMS ||--o{ CLAIMS : receives
-    USERS ||--o{ CLUES : posts
-    ITEMS ||--o{ CLUES : has
+flowchart TD
+    Item["Save the item with its reporter and facility"]
+    Item -->|Lost| Clues["Save clues linked to the notice and author"]
+    Item -->|Found| Receipt["Save the holding location when staff confirm receipt"]
+    Receipt --> Claim["Save the claim linked to the item and claimant"]
+    Claim --> Approval["Approve one claim and decline competing claims"]
+    Approval --> Collection["Save collection status, time, and staff member"]
 ```
 
-1. **Publish and receive.** Rails inserts an `items` row linked to the reporter and responsible facility. When staff confirm receipt, Rails saves the holding location separately from the reported found location and updates the item to `available`.
-2. **Submit and review.** Rails locks the item row, inserts a `claims` row linked to the claimant, and moves the item to `claim-pending`. Approval updates the chosen claim and declines competing pending claims in the same transaction. A partial unique index enforces at most one approved claim per item.
-3. **Collect.** Within a transaction that locks the item row, Rails checks for an approved claim and records the `collected` status, handover time, and staff user. **My activity** reads the claimant’s records, and the staff desk reads items scoped to its facility.
-4. **Handle lost notices.** Clues use separate `clues` rows linked to each notice and author. Marking the notice recovered updates the item and closes clue submissions. Active Storage tracks uploaded item and clue photos.
-
-The database uses the class’s **Active Record associations and persistence** concepts. Foreign keys connect the records. The transaction and unique index protect the approval rule, and the RSpec concurrency test checks it using independent connections. [PostgreSQL schema](db/schema.rb) · [Concurrent approval test](spec/concurrent_review_spec.rb)
+**Active Record associations** link the records in PostgreSQL. A transaction and a unique index protect against two claims being approved for the same item. [Database schema](db/schema.rb) · [Concurrent approval test](spec/concurrent_review_spec.rb)
 
 ## Run locally
 
