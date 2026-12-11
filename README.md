@@ -62,7 +62,7 @@ This follows **Rails MVC**. The controller receives the request, the model check
 
 ## Implemented features
 
-- Students can publish and manage their own lost notices and unreceived found reports. Search by keyword and filter by facility or location, category, and status. Reports support multiple possible locations, a route description, or an unknown location.
+- Students can publish and manage their own lost notices and unreceived found reports. Search by keyword and filter by facility or location, category, and status. Reports support multiple possible locations, a route description, or an unknown location. The report form lists mapped campus facilities by area and college. WMY Learning Commons and University Library are the two staffed demo desks.
 - Lost notices accept public clues with an optional JPEG or PNG photo. The reporter can mark the item **Recovered**, which closes new clues and keeps earlier ones visible.
 - Found items accept claims after staff confirm receipt. Claim evidence and contact details are visible to the claimant and responsible desk. Staff from another facility cannot approve or record collection. Staff cannot approve their own claims.
 - A PostgreSQL partial unique index enforces one approved claim per item. Item-row locks serialize updates. Approval closes competing pending claims, and declining the final pending claim makes the item available again. Collection requires an approved claim.
@@ -95,7 +95,7 @@ bin/rails db:seed
 bin/rails server -b 127.0.0.1 -p 3100
 ```
 
-Open [localhost:3100](http://127.0.0.1:3100/) and use the demo accounts above. The seed task loads four demo users, two facilities, and sample reports. Active Storage writes local uploads to `storage/`.
+Open [localhost:3100](http://127.0.0.1:3100/) and use the demo accounts above. The seed task loads the campus facilities, four demo users across two staffed desks, and sample reports. Active Storage writes local uploads to `storage/`.
 
 ## Test and development evidence
 
@@ -106,7 +106,7 @@ bundle exec cucumber --publish-quiet
 bin/rails zeitwerk:check
 ```
 
-**Results** · 24 RSpec examples and 4 Cucumber scenarios passed. Running both suites together produced **95.18% line coverage** of Ruby application code under `app/` with SimpleCov. Open `coverage/index.html` after both suites complete to reproduce the report.
+**Results** · 24 RSpec examples and 5 Cucumber scenarios passed. Running both suites together produced **95.52% line coverage** of Ruby application code under `app/` with SimpleCov. Open `coverage/index.html` after both suites complete to reproduce the report.
 
 GitHub Actions runs RSpec and Cucumber against PostgreSQL. The latest test-code revision, `aec5be1`, passed both suites. The main-branch history also lists the run for this README revision. [Passing facility-isolation CI run](https://github.com/yeuhoi/CSCI3100-Project/actions/runs/48586268820) · [Main-branch CI history](https://github.com/yeuhoi/CSCI3100-Project/actions/workflows/test.yml?query=branch%3Amain)
 

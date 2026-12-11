@@ -1,3 +1,5 @@
+CampusDirectory.import_facilities!
+
 wmy, library = ["WMY Learning Commons", "University Library"].map { |name| Facility.find_or_create_by!(name: name) }
 users = [["alex", nil], ["sam", nil], ["wmy", wmy], ["library", library]].to_h do |name, facility|
   user = User.find_or_initialize_by(email: "#{name}@demo.test")

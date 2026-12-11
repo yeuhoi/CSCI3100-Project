@@ -8,14 +8,16 @@ class ItemsController < ApplicationController
   end
   def index
     @items = Item.includes(:facility).order(created_at: :desc)
-    desks = Facility.order(:name).map { |desk| ["#{desk.name} desk", "desk:#{desk.id}"] }
-    @browse_places = { "Responsible desks" => desks }.merge(ApplicationHelper::CAMPUS_PLACES)
+    desks = Facility.staffed.order(:name).map { |desk| ["#{desk.name} desk", "desk:#{desk.id}"] }
+    @browse_places = { "Responsible desks" => desks }.merge(CampusDirectory::PLACES)
     @selected_place = params[:place].presence || ("desk:#{params[:facility_id]}" if params[:facility_id].present?)
     if @selected_place&.start_with?("desk:")
       @items = @items.where(facility_id: @selected_place.delete_prefix("desk:"))
     elsif @selected_place.present?
       term = "%#{Item.sanitize_sql_like(@selected_place)}%"
-      @items = @items.where("location ILIKE ?", term)
+      location_matches = @items.where("location ILIKE ?", term)
+      facility_matches = @items.where(facility_id: Facility.where(name: @selected_place))
+      @items = location_matches.or(facility_matches)
       if @selected_place.start_with?("WMY 6/F")
         legacy = @selected_place.delete_prefix("WMY ")
         @items = @items.or(Item.includes(:facility).where(facility: Facility.find_by(name: "WMY Learning Commons"), location: legacy))
@@ -32,7 +34,7 @@ class ItemsController < ApplicationController
   def show
   end
   def new
-    @item = Item.new(kind: "found", facility: Facility.order(:id).first)
+    @item = Item.new(kind: "found")
   end
   def create
     @item = current_user.reports.new(params.require(:item).permit(:title, :category, :location, :description, :photo, :kind, :facility_id))

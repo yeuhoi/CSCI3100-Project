@@ -5,7 +5,11 @@
     <%= f.radio_button :kind, value %><%= f.label :kind, label, value: value %>
   <% end %>
 </div></fieldset>
-<%= f.label :facility_id, "Responsible facility" %><%= f.collection_select :facility_id, Facility.order(:name), :id, :name %><% end %>
+<%= f.label :facility_id, "Responsible facility" %>
+<%= f.select :facility_id, grouped_options_for_select(report_facility_options, f.object.facility_id),
+             { include_blank: "Choose a campus facility" }, { required: true, aria: { describedby: "facility-help" } } %>
+<small id="facility-help">Choose the facility responsible for the report. Staffed desks can confirm receipt and handle claims.</small>
+<% end %>
 <%= f.label :title, "Item name" %><%= f.text_field :title, required: true %>
 <%= f.label :category %><%= f.select :category, Item::CATEGORIES %>
 <div data-location-picker>
@@ -15,7 +19,7 @@
     <label for="known-location">Possible location</label>
     <select id="known-location">
       <option value="">Choose a place…</option>
-      <%= grouped_options_for_select(ApplicationHelper::CAMPUS_PLACES) %>
+      <%= grouped_options_for_select(CampusDirectory::PLACES) %>
     </select>
     <button type="button" class="add-location" data-add-place disabled>Add location</button>
     <small role="status" data-place-feedback></small>

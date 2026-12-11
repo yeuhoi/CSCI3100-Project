@@ -96,3 +96,24 @@ Then("access is restricted and Sam's claim remains pending") do
   expect(page).to have_css("h1", text: "Access restricted")
   expect(@wmy_claim.reload.status).to eq("pending")
 end
+
+Given("Alex signs in to report a lost item") do
+  sign_in_as("alex")
+  click_link "Report an item", exact: false
+  choose "Lost notice", allow_label_click: true
+end
+
+When("Alex publishes a lost notebook at the Science Centre") do
+  fill_in "Item name", with: "Green lab notebook"
+  select "Science Centre", from: "Responsible facility"
+  fill_in "Where found or last seen", with: "Near the benches"
+  click_button "Save report"
+  expect(page).to have_text("Report published.")
+end
+
+Then("the notebook can be found by filtering Browse to the Science Centre") do
+  click_link "Browse"
+  select "Science Centre", from: "Facility or location", exact: true
+  click_button "Search"
+  expect(page).to have_link("Green lab notebook")
+end

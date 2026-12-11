@@ -24,3 +24,8 @@ Feature: Retrieve an item from the responsible facility
     Given I browse the seeded reports
     When I select the WMY printing station on Browse
     Then I see the pencil case alone
+
+  Scenario: Report a lost item at a campus facility outside the two demo desks
+    Given Alex signs in to report a lost item
+    When Alex publishes a lost notebook at the Science Centre
+    Then the notebook can be found by filtering Browse to the Science Centre

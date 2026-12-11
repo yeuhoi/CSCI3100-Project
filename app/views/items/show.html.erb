@@ -6,7 +6,10 @@
 <%= render "items/map", campus_only: true %>
 <% if @item.photo.attached? %><%= image_tag @item.photo, alt: "Reported item", class: "photo" %><% end %>
 <% if current_user == @item.reporter && ["notice","awaiting receipt"].include?(@item.status) %><p><%= link_to "Edit report", edit_item_path(@item) %></p><% end %></div>
-<% if @item.status == "awaiting receipt" %><p>Claims open once facility staff confirm receipt.</p><% end %>
+<% if @item.status == "awaiting receipt" %>
+  <p>Claims open once facility staff confirm receipt.</p>
+  <% if !@item.facility.staff.exists? %><p>This facility has no staff assigned in CUFind yet.</p><% end %>
+<% end %>
 <% if current_user&.manages?(@item) && @item.kind == "found" %>
 <section class="panel"><h2>Facility desk</h2>
 <% if @item.status == "collected" %><p><%= render "items/collection_record", item: @item %></p>
