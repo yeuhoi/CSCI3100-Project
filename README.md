@@ -21,6 +21,40 @@ Open [Sign in](https://cufind-campus.vercel.app/session/new). Each account uses 
 | `wmy@demo.test` | Staff | WMY Learning Commons |
 | `library@demo.test` | Staff | University Library |
 
+## Roles and permissions
+
+| Action | Visitor | Signed-in member | Facility staff |
+| --- | --- | --- | --- |
+| Browse and filter public reports, view public clues | Yes | Yes | Yes |
+| Publish a lost or found report | — | Yes | Yes |
+| Edit a report or mark a lost item recovered | — | Own open notices and unreceived found reports can be edited. Own open lost notices can be marked recovered. | Same as a member |
+| Post a clue or photo | — | On another user’s open lost notice | Same as a member |
+| Submit an ownership claim and track it | — | Claim a received found item while claims are open. Track own claims in **My activity**. | Same as a member |
+| View private evidence and claimant contact details | — | Own claims | Own claims and claims for items at the assigned facility |
+| Confirm receipt, approve or decline claims, and record collection | — | — | Assigned facility only. Another staff member must review a staff member’s personal claim. |
+| View the facility queue and collection history | — | — | Assigned facility only |
+
+This is the course distinction between **authentication** and **authorization**. The session identifies the user. Rails checks report ownership or facility membership on the server before a protected action runs. The Cucumber access-restriction scenario verifies both the public view and the denied approval request. [Access-restriction scenario](features/collection.feature#L9)
+
+## Application workflow
+
+```mermaid
+flowchart TD
+    A["Sign in and publish a report"] --> B{"Report type"}
+    B -->|Lost| L["Public lost notice"]
+    L --> C["Other members may share clues or photos"]
+    L --> R["Reporter marks item recovered and closes new clues"]
+    B -->|Found| F["Awaiting receipt"]
+    F -->|Assigned staff confirm receipt| V["Available to claim"]
+    V -->|Member submits private evidence| P["Claim pending"]
+    P -->|All claims declined| V
+    P -->|Assigned staff approve one claim| Q["Ready for collection"]
+    Q -->|Assigned staff record handover| H["Collected"]
+    H --> S["Staff see collection history and claimant sees final status"]
+```
+
+The workflow starts with a browser form and follows the class’s **Rails MVC** pattern. A route sends the request to a controller, the model applies the business rules, and an ERB view displays the result. **Ready for collection** is the desk’s label for an item with an approved claim. [Rails routes](config/routes.rb) · [Item model](app/models/item.rb)
+
 ## Walk through a claim
 
 1. Sign in as Alex and select **Report an item → Found item**. Publish a fictional notebook under **WMY Learning Commons**. Use a new title for each run. The report shows **Awaiting receipt**.
@@ -35,6 +69,27 @@ Open [Sign in](https://cufind-campus.vercel.app/session/new). Each account uses 
 - Lost notices accept public clues with an optional JPEG or PNG photo. The reporter can mark the item **Recovered**, which closes new clues and keeps earlier ones visible.
 - Found items accept claims after staff confirm receipt. Claim evidence and contact details are visible to the claimant and responsible desk. Staff from another facility cannot approve or record collection. Staff cannot approve their own claims.
 - A PostgreSQL partial unique index enforces one approved claim per item. Item-row locks serialize updates. Approval closes competing pending claims, and declining the final pending claim makes the item available again. Collection requires an approved claim.
+
+## Database workflow
+
+```mermaid
+erDiagram
+    FACILITIES o|--o{ USERS : assigns_staff
+    FACILITIES ||--o{ ITEMS : manages
+    USERS ||--o{ ITEMS : reports
+    USERS o|--o{ ITEMS : records_collection
+    USERS ||--o{ CLAIMS : submits
+    ITEMS ||--o{ CLAIMS : receives
+    USERS ||--o{ CLUES : posts
+    ITEMS ||--o{ CLUES : has
+```
+
+1. **Publish and receive.** Rails inserts an `items` row linked to the reporter and responsible facility. When staff confirm receipt, Rails saves the holding location separately from the reported found location and updates the item to `available`.
+2. **Submit and review.** Rails locks the item row, inserts a `claims` row linked to the claimant, and moves the item to `claim-pending`. Approval updates the chosen claim and declines competing pending claims in the same transaction. A partial unique index enforces at most one approved claim per item.
+3. **Collect.** Within a transaction that locks the item row, Rails checks for an approved claim and records the `collected` status, handover time, and staff user. **My activity** reads the claimant’s records, and the staff desk reads items scoped to its facility.
+4. **Handle lost notices.** Clues use separate `clues` rows linked to each notice and author. Marking the notice recovered updates the item and closes clue submissions. Active Storage tracks uploaded item and clue photos.
+
+The database uses the class’s **Active Record associations and persistence** concepts. Foreign keys connect the records. The transaction and unique index protect the approval rule, and the RSpec concurrency test checks it using independent connections. [PostgreSQL schema](db/schema.rb) · [Concurrent approval test](spec/concurrent_review_spec.rb)
 
 ## Run locally
 
